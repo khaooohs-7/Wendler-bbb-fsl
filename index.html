@@ -119,11 +119,11 @@ function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'
 function parseAcc(s){const m=/^(.*?)\s+(\d+)x([\d-]+)$/.exec(s);return m?{name:m[1],sets:+m[2],reps:m[3]}:{name:s,sets:1,reps:''};}
 
 function defState(){
-  const cfg={tmPct:0.9,round:2.5,bbb:{sq:.5,bp:.6,dl:.5,oh:.6},step:{sq:5,bp:2.5,dl:5,oh:2.5},rest:{main:180,extra:90,acc:90,auto:true}};
+  const cfg={tmPct:0.9,round:2.5,bbb:{sq:.5,bp:.6,dl:.5,oh:.6},step:{sq:5,bp:2.5,dl:5,oh:2.5},rest:{main:180,extra:90,acc:90,auto:true},sound:{id:'beep',vol:.7}};
   const e1rm={sq:115,bp:97,dl:160,oh:55.5};
   const tm={};LIFTS.forEach(l=>tm[l]=rnd(e1rm[l]*cfg.tmPct,cfg.round));
   return {v:2,cfg,e1rm,tm,block:1,stage:0,week:1,day:0,pending:null,
-    fails:{sq:0,bp:0,dl:0,oh:0},stageFail:{},deloadFail:{},pr:{},cur:null,history:[],days:{},lastW:{},accCfg:null,blockLog:[],notice:[],_t:0};
+    fails:{sq:0,bp:0,dl:0,oh:0},stageFail:{},deloadFail:{},pr:{},cur:null,history:[],days:{},lastW:{},accUp:{},accStreak:{},accBonus:{},accCfg:null,blockLog:[],notice:[],_t:0};
 }
 
 function ord(S){const o=S&&S.cfg&&S.cfg.order;return Array.isArray(o)&&o.length===4&&LIFTS.every(l=>o.indexOf(l)>=0)?o:LIFTS;}
@@ -145,7 +145,7 @@ function plan(S){
     main=[[.7,5],[.8,3],[.9,1],[1,1]].map(a=>({w:rnd(tm*a[0],R),r:a[1],min:a[1],pr:false,test:a[0]===1}));
     acc=accFor(S,'D',lift);
   }
-  return {st,lift,tm,warm,main,extra,acc:acc.map(parseAcc)};
+  return {st,lift,tm,warm,main,extra,acc:acc.map(parseAcc).map(a=>{const b=(S.accBonus&&S.accBonus[a.name])||0;if(b&&NOWT.indexOf(a.name)>=0)a.reps=String(a.reps).replace(/\d+/g,m=>String(+m+b));return a;})};
 }
 
 function ensureCur(S){
@@ -160,8 +160,11 @@ function rebuildAcc(S){
   const p=plan(S);
   S.cur.acc=p.acc.map(a=>({d:Array(a.sets).fill(false),r:Array(a.sets).fill(defReps(a.reps)),w:(S.lastW&&S.lastW[a.name])||''}));
 }
-function defReps(s){const m=/(\d+)\s*$/.exec(String(s||''));return m?parseInt(m[1],10):0;}
-const BW=['Dips','Klimmzüge','Toes-to-Bar','GHD Side Crunch'];
+function defReps(s){const m=/(\d+)/.exec(String(s||''));return m?parseInt(m[1],10):0;}
+function repTop(s){const m=/(\d+)\s*-\s*(\d+)\s*$/.exec(String(s||''));return m?parseInt(m[2],10):0;}
+const PSTEP={'Klimmzüge':1.25,'Dips':2.5,'Seitheben (Kabel)':1,'Bizeps-Curl':1.25};
+const BW=['Dips','Klimmzüge'];
+const NOWT=['Toes-to-Bar','GHD Side Crunch'];
 
 function endStage(S){
   const st=STAGES[S.stage],notes=[];
@@ -220,6 +223,26 @@ function finishSession(S,date){
     if(a.d.some(Boolean)&&w>0){S.lastW=S.lastW||{};S.lastW[p.acc[i].name]=w;}
     if(a.d.some(Boolean))accs.push({n:p.acc[i].name,w:w>0?w:0,r:a.d.map((x,j)=>x?(a.r?a.r[j]:0):null).filter(x=>x!==null)});
   });
+  const upN=[];S.accUp=S.accUp||{};S.accStreak=S.accStreak||{};
+  c.acc.forEach((a,i)=>{
+    const n=p.acc[i].name,top=repTop(p.acc[i].reps),fix=top?0:defReps(p.acc[i].reps),need=top||fix;
+    if(a.d.some(Boolean))delete S.accUp[n];
+    if(!need||!a.d.length||!a.d.some(Boolean))return;
+    const w=parseFloat(String(a.w).replace(',','.')),bw=BW.indexOf(n)>=0;
+    const hit=a.d.every(Boolean)&&a.r.every(x=>x>=need);
+    let go=false;
+    if(top)go=hit;
+    else{S.accStreak[n]=hit?(S.accStreak[n]||0)+1:0;if(S.accStreak[n]>=2){go=true;S.accStreak[n]=0;}}
+    if(go&&NOWT.indexOf(n)>=0){
+      S.accBonus=S.accBonus||{};const bo=(S.accBonus[n]||0);
+      if(bo<8){S.accBonus[n]=bo+1;const q=plan(S).acc.find(x=>x.name===n);upN.push(n+': Ziel geschafft – nächstes Mal 1 Wdh. mehr pro Satz'+(q?' ('+q.sets+' × '+q.reps+')':''));}
+      else upN.push(n+': Ziel geschafft – bei dieser Wiederholungszahl lieber langsamer ausführen (3 s ablassen) oder einen Satz mehr');
+    }else if(go&&(w>0||bw)){
+      const stp=PSTEP[n]||2.5,nw=Math.round(((w>0?w:0)+stp)*100)/100;
+      S.lastW=S.lastW||{};S.lastW[n]=nw;S.accUp[n]=stp;
+      upN.push(n+': '+(top?'alle Sätze bei '+top+' Wdh. geschafft':'Ziel zweimal in Folge geschafft')+' – nächstes Mal '+(bw?'+':'')+fmt(nw)+' kg'+(top?', wieder ab '+defReps(p.acc[i].reps)+' Wdh.':''));
+    }
+  });
   S.history.unshift({d:date,block:S.block,stage:st.id,week:S.week,lift:lift,tm:p.tm,sets:sets,
     extra:c.extra.filter(Boolean).length+'/'+c.extra.length,acc:accDone+'/'+accTot,accs:accs,failed:failed});
   if(S.history.length>200)S.history.length=200;
@@ -227,6 +250,7 @@ function finishSession(S,date){
   S.cur=null;S.notice=[];
   S.day++;
   if(S.day>=4){S.day=0;S.week++;if(S.week>st.weeks)endStage(S);}
+  if(upN.length)S.notice=(S.notice||[]).concat(upN);
 }
 //ENGINE_END
 /* ---------- Teilen (Comic-Bild mit eigenen Kämpferfiguren) ---------- */
@@ -527,7 +551,11 @@ function normalize(x){
   if(!s.days||typeof s.days!=='object')s.days={};
   if(!Object.keys(s.days).length&&Array.isArray(s.history))s.history.forEach(e=>{s.days[e.d]=(s.days[e.d]||[]).concat([e.lift]);});
   if(s.cur&&(!Array.isArray(s.cur.acc)||(s.cur.acc.length&&(typeof s.cur.acc[0]!=='object'||!Array.isArray(s.cur.acc[0].r)))))s.cur=null;
+  s.cfg.sound=Object.assign(defState().cfg.sound,xc.sound||{});
   if(!s.lastW)s.lastW={};
+  if(!s.accUp)s.accUp={};
+  if(!s.accStreak)s.accStreak={};
+  if(!s.accBonus)s.accBonus={};
   return s;
 }
 function applyRemote(d){
@@ -568,8 +596,60 @@ async function boot(){
 
 /* ---------- Timer ---------- */
 let T={end:0,iv:null,done:false},AC=null;
+let WL=null;
+async function wake(){try{if(S&&S.cfg&&S.cfg.wake===false)return;if('wakeLock' in navigator&&document.visibilityState==='visible'&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null;});}}catch(e){WL=null;}}
+function toggleWake(){S.cfg.wake=!(S.cfg.wake!==false);if(S.cfg.wake){wake();}else{try{WL&&WL.release();}catch(e){}WL=null;}save();render();}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake();});
+document.addEventListener('click',()=>wake(),{passive:true});
+setTimeout(wake,300);
 function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();}catch(e){}}
-function beep(){try{unlockAudio();[0,.4,.8].forEach(o=>{const os=AC.createOscillator(),g=AC.createGain();os.connect(g);g.connect(AC.destination);os.frequency.value=880;g.gain.value=.2;os.start(AC.currentTime+o);os.stop(AC.currentTime+o+.25);});}catch(e){}}
+const SOUNDS=[['beep','Standard-Piepton'],['bell','Boxglocke'],['coin','Münze (Retro)'],['power','Power-up'],['level','Level-Up'],['charge','Energiewelle'],['fire','Feuerball'],['gong','Gong']];
+let CBUF=null;
+function nz(d){const n=Math.ceil(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;return b;}
+function tn(o,f,t,dur,type,v,f2,a){const os=AC.createOscillator(),g=AC.createGain();os.type=type||'sine';os.frequency.setValueAtTime(f,t);if(f2)os.frequency.exponentialRampToValueAtTime(f2,t+dur);os.connect(g);g.connect(o);a=a||.005;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+dur);os.start(t);os.stop(t+dur+.05);}
+function nzs(o,t,dur,f1,f2,v,q){const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nz(dur);fl.type='bandpass';fl.Q.value=q||1;fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(f2,t+dur);s.connect(fl);fl.connect(g);g.connect(o);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.start(t);s.stop(t+dur+.05);}
+const SYN={
+  beep:(o,t)=>{[0,.4,.8].forEach(x=>tn(o,880,t+x,.25,'sine',.5));},
+  bell:(o,t)=>{[0,.5,1].forEach(x=>[1,2.76,5.4,8.93].forEach((m,k)=>tn(o,620*m,t+x,1.3/(k+1)+.2,'sine',.38/(k+1))));},
+  coin:(o,t)=>{tn(o,988,t,.08,'square',.22);tn(o,1319,t+.08,.45,'square',.22);},
+  power:(o,t)=>{[392,523,659,784,1047,1319].forEach((f,i)=>tn(o,f,t+i*.07,.12,'square',.18));},
+  level:(o,t)=>{[523,659,784].forEach((f,i)=>tn(o,f,t+i*.13,.15,'square',.2));tn(o,1047,t+.4,.7,'square',.22);tn(o,523,t+.4,.7,'triangle',.25);},
+  charge:(o,t)=>{
+    tn(o,70,t,1.4,'sawtooth',.28,900,.9);tn(o,140,t,1.4,'square',.1,1800,.9);nzs(o,t,1.4,300,5000,.35,2);
+    tn(o,220,t+1.4,.9,'sawtooth',.4,90,.01);tn(o,110,t+1.4,.9,'square',.25,55,.01);nzs(o,t+1.4,.9,2500,200,.5,.7);},
+  fire:(o,t)=>{
+    nzs(o,t,.35,500,3000,.4,2);tn(o,900,t+.1,.25,'sawtooth',.15,300,.02);
+    tn(o,200,t+.38,.45,'sine',.7,38,.005);nzs(o,t+.38,.6,2200,150,.55,.6);tn(o,520,t+.4,.5,'sawtooth',.18,130,.01);},
+  gong:(o,t)=>{[1,1.5,2.01,2.76,4.1].forEach((m,k)=>tn(o,150*m,t,2.8/(k*.5+1),'sine',.45/(k+1),null,.01));}
+};
+function playBuf(o,t,buf){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.connect(g);g.connect(o);g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+5);g.gain.linearRampToValueAtTime(.0001,t+6);s.start(t);s.stop(t+6.1);}
+function playSound(id,vol){
+  try{
+    unlockAudio();if(!AC)return;
+    const o=AC.createGain();o.gain.value=Math.max(.05,Math.min(1,vol==null?.7:vol));o.connect(AC.destination);const t=AC.currentTime+.02;
+    if(id==='custom'){
+      if(CBUF){playBuf(o,t,CBUF);return;}
+      const u=localStorage.getItem('wendler-snd');if(!u){SYN.beep(o,t);return;}
+      const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+      AC.decodeAudioData(a.buffer,buf=>{CBUF=buf;playBuf(o,AC.currentTime+.02,buf);},()=>SYN.beep(o,AC.currentTime+.02));
+      return;
+    }
+    (SYN[id]||SYN.beep)(o,t);
+  }catch(e){}
+}
+function beep(){const z=(S&&S.cfg&&S.cfg.sound)||{id:'beep',vol:.7};playSound(z.id,z.vol);}
+function setSound(id){S.cfg.sound.id=id;save();playSound(id,S.cfg.sound.vol);render();}
+function setVol(v){S.cfg.sound.vol=Math.max(.1,Math.min(1,parseFloat(v)||.7));save();playSound(S.cfg.sound.id,S.cfg.sound.vol);}
+let SNDMSG='';
+function loadSnd(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  if(f.size>1100000){SNDMSG='Datei zu groß ('+Math.round(f.size/1024)+' KB). Maximal ca. 1 MB – bitte kürzen (ein Alarmton braucht nur wenige Sekunden).';render();return;}
+  const r=new FileReader();
+  r.onload=()=>{try{localStorage.setItem('wendler-snd',r.result);localStorage.setItem('wendler-snd-name',f.name);CBUF=null;SNDMSG='Eigener Ton gespeichert: '+f.name;S.cfg.sound.id='custom';save();playSound('custom',S.cfg.sound.vol);}catch(e){SNDMSG='Konnte den Ton nicht speichern (Speicher voll?).';}render();};
+  r.onerror=()=>{SNDMSG='Datei konnte nicht gelesen werden.';render();};
+  r.readAsDataURL(f);
+}
+function delSnd(){try{localStorage.removeItem('wendler-snd');localStorage.removeItem('wendler-snd-name');}catch(e){}CBUF=null;if(S.cfg.sound.id==='custom')S.cfg.sound.id='beep';SNDMSG='';save();render();}
 function startTimer(sec){
   unlockAudio();sec=Math.max(5,Math.round(sec));
   T.end=Date.now()+sec*1000;T.done=false;clearInterval(T.iv);T.iv=setInterval(tick,250);tick();
@@ -629,8 +709,8 @@ function viewHeute(){
   p.acc.forEach((a,i)=>{
     const ca=c.acc[i];
     const bw=BW.indexOf(a.name)>=0;
-    h+='<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row" style="border:0;padding:0"><div class="lab"><b>'+a.name+'</b><small>Ziel '+a.sets+' × '+(a.reps||'')+(bw?' · Zusatzgewicht':'')+'</small></div>'
-      +'<input class="w" type="number" inputmode="decimal" step="0.5" placeholder="'+(bw?'+kg':'kg')+'" value="'+(ca.w===''?'':ca.w)+'" onchange="setW('+i+',this.value)"></div>';
+    h+='<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row" style="border:0;padding:0"><div class="lab"><b>'+a.name+'</b><small>Ziel '+a.sets+' × '+(a.reps||'')+(bw?' · Zusatzgewicht':'')+(NOWT.indexOf(a.name)>=0?' · steigert über Wdh.':'')+(repTop(a.reps)?' · bei '+repTop(a.reps)+' in allen Sätzen: steigern':defReps(a.reps)?' · Ziel 2× in Folge: steigern':'')+(!bw&&NOWT.indexOf(a.name)<0&&!(ca.w>0)?' · Gewicht eintragen':'')+(S.accUp&&S.accUp[a.name]?' · <span class="tag">↑ +'+fmt(S.accUp[a.name])+' kg gesteigert</span>':'')+'</small></div>'
+      +(NOWT.indexOf(a.name)>=0?'':'<input class="w" type="number" inputmode="decimal" step="0.5" placeholder="'+(bw?'+kg':'kg')+'" value="'+(ca.w===''?'':ca.w)+'" onchange="setW('+i+',this.value)">')+'</div>';
     ca.d.forEach((x,j)=>{
       h+='<div class="row" style="padding:4px 0"><button class="chk'+(x?' on':'')+'" onclick="tas('+i+','+j+')">'+(x?'✓':(j+1))+'</button><div class="lab"><small style="display:inline">Satz '+(j+1)+' · Wiederholungen</small></div>'
         +'<div class="step"><button onclick="ar('+i+','+j+',-1)">−</button><span>'+ca.r[j]+'</span><button onclick="ar('+i+','+j+',1)">+</button></div></div>';
@@ -724,6 +804,7 @@ function viewEinst(){
   const c=S.cfg;
   let h='<div class="card"><button class="btn" onclick="setTab(\'acc\')">Assistenzübungen bearbeiten</button></div><div class="card"><h2>Konto</h2><div class="mut">'+(UID?'Angemeldet'+(UNAME?' als <b>'+UNAME+'</b>':'')+'. Dein Stand liegt privat in deinem Konto und ist auf jedem Gerät verfügbar, auf dem du dich mit demselben Konto anmeldest. Andere Personen (z. B. Leo) haben eigene, getrennte Daten, wenn sie sich mit ihrem Konto anmelden und ihnen die Seite freigegeben ist.':'Nicht angemeldet. Der Stand bleibt nur auf diesem Gerät. Öffne die Seite in der angemeldeten Claude-App, damit er synchronisiert wird.')+'</div></div>';
   h+='<div class="card"><h2>Pausenzeiten (Sekunden)</h2><div class="grid"><div><label>Hauptsatz</label><input id="r_main" type="number" value="'+c.rest.main+'"></div><div><label>BBB / FSL</label><input id="r_extra" type="number" value="'+c.rest.extra+'"></div><div><label>Assistenzübungen</label><input id="r_acc" type="number" value="'+c.rest.acc+'"></div></div><button class="btn" style="margin-top:10px" onclick="saveEinst()">Speichern</button></div>';
+  h+=wakeCard()+sndCard();
   h+='<div class="card"><h2>1RM und TM</h2><div class="grid">';
   LIFTS.forEach(l=>{h+='<div><label>'+NAME[l]+' 1RM (kg)</label><input id="e_'+l+'" type="number" step="0.5" value="'+S.e1rm[l]+'"></div><div><label>'+NAME[l]+' TM (kg)</label><input id="t_'+l+'" type="number" step="0.5" value="'+S.tm[l]+'"></div>';});
   h+='</div><label>TM-Prozent vom 1RM (z. B. 0,9)</label><input id="tmpct" type="number" step="0.01" value="'+c.tmPct+'">'
@@ -841,6 +922,17 @@ function fin(){
   save();render();window.scrollTo(0,0);
 }
 const num=id=>parseFloat(String($(id).value).replace(',','.'));
+function wakeCard(){const on=S.cfg.wake!==false;return '<div class="card"><div class="row" style="border:0;padding:0"><div class="lab"><b style="font-size:16px">Bildschirm anlassen</b><small>Solange die App geöffnet ist, geht der Bildschirm nicht aus.</small></div><button class="chip'+(on?' on':'')+'" onclick="toggleWake()">'+(on?'an':'aus')+'</button></div></div>';}
+function sndCard(){
+  const z=S.cfg.sound||{id:'beep',vol:.7};let cn='',has=false;
+  try{cn=localStorage.getItem('wendler-snd-name')||'';has=!!localStorage.getItem('wendler-snd');}catch(e){}
+  let h='<div class="card"><h2>Alarmton nach der Pause</h2><div class="mut">Wähle einen Ton oder lade einen eigenen hoch (z. B. aus einem Spiel, mp3/m4a/wav, bis ca. 1 MB, wird bis 6 s abgespielt). Ein eigener Ton bleibt nur auf diesem Gerät gespeichert.</div>';
+  SOUNDS.forEach(x=>{h+='<div class="row"><div class="lab"><b>'+x[1]+'</b></div><button class="chip" onclick="playSound(\''+x[0]+'\','+z.vol+')">▶</button><button class="chip'+(z.id===x[0]?' on':'')+'" onclick="setSound(\''+x[0]+'\')">'+(z.id===x[0]?'✓ gewählt':'wählen')+'</button></div>';});
+  if(has)h+='<div class="row"><div class="lab"><b>Eigener Ton</b><small>'+cn.replace(/</g,'&lt;')+'</small></div><button class="chip" onclick="playSound(\'custom\','+z.vol+')">▶</button><button class="chip'+(z.id==='custom'?' on':'')+'" onclick="setSound(\'custom\')">'+(z.id==='custom'?'✓ gewählt':'wählen')+'</button><button class="chip" onclick="delSnd()">Löschen</button></div>';
+  h+='<label>Eigenen Ton hochladen</label><input type="file" accept="audio/*" onchange="loadSnd(this)">'+(SNDMSG?'<div class="mut" style="margin-top:6px">'+SNDMSG+'</div>':'')
+    +'<label>Lautstärke</label><input type="range" min="0.1" max="1" step="0.1" value="'+z.vol+'" onchange="setVol(this.value)"></div>';
+  return h;
+}
 function saveEinst(){
   LIFTS.forEach(l=>{
     const e=num('e_'+l),t=num('t_'+l),b=num('b_'+l),s=num('s_'+l);
