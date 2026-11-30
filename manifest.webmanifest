@@ -1,6 +1,6 @@
 {
-  "name": "Wendler 5/3/1 Forever – Trainer",
-  "short_name": "Wendler",
+  "name": "5/3/1 Forever – Trainer",
+  "short_name": "5/3/1",
   "description": "Trainingsplan, Satztracker und Pause-Timer für 5/3/1 Forever",
   "start_url": "./",
   "scope": "./",
