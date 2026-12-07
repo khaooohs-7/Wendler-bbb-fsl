@@ -1,4 +1,4 @@
-const CACHE='wendler-v13';
+const CACHE='wendler-v20';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 const OPT=['fig-sq.png','fig-bp.png','fig-dl.png','fig-oh.png','cat-sq.png','cat-bp.png','cat-dl.png','cat-oh.png'];
 self.addEventListener('install',e=>{

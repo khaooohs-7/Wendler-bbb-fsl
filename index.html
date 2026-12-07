@@ -279,15 +279,14 @@ const MASCOTS={
  tiere:{short:'Tiere',n:'Nashorn, Stier, Löwe, Gorilla',pre:'fig-',paper:'#efe7d6',ink:'#14110f',grain:'rgba(60,40,20,',vig:'rgba(60,40,20,.22)',bub:'#fff6a8',
   chars:{sq:{bw:'NASHORN',bt:'Der Beinbrecher',m:'QUADS!'},bp:{bw:'STIER',bt:'Der Brust-Bulle',m:'BRUST!'},dl:{bw:'LÖWE',bt:'Der Rücken-Titan',m:'RÜCKEN!'},oh:{bw:'GORILLA',bt:'Der Himmelsstürmer',m:'SCHULTERN!'}},
   acc:{sq:'#c8574b',bp:'#5577b0',dl:'#5c9470',oh:'#d09a45'},figT:{sq:[.78,.64],bp:[.52,.55],dl:[.35,.31],oh:[.75,.29]},figBx:{sq:880,bp:880,dl:210,oh:880}},
- katzen:{short:'Katzen',n:'Panther, Löwin, Leopard, Jaguar',pre:'cat-',paper:'#fff0f6',ink:'#14080d',grain:'rgba(150,40,100,',vig:'rgba(200,50,130,.18)',bub:'#ffd1e6',
-  chars:{sq:{bw:'PANTHER',bt:'Die Schattenjägerin',m:'GLUTES!'},bp:{bw:'LÖWIN',bt:'Die Herzensbrecherin',m:'BRUST!'},dl:{bw:'LEOPARD',bt:'Die Kraftkatze',m:'POWER!'},oh:{bw:'JAGUAR',bt:'Die Himmelsstürmerin',m:'SCHULTERN!'}},
-  acc:{sq:'#ff3d9a',bp:'#d6336c',dl:'#ff6fb5',oh:'#b5179e'},figT:{sq:[.42,.52],bp:[.42,.62],dl:[.5,.42],oh:[.62,.33]},figBx:{sq:880,bp:880,dl:200,oh:880}}
+ katzen:{short:'Göttinnen',n:'Skadi, Freya, Brynhild, Sif',pre:'cat-',paper:'#fff0f6',ink:'#14080d',grain:'rgba(150,40,100,',vig:'rgba(200,50,130,.18)',bub:'#ffd1e6',
+  chars:{sq:{bw:'SKADI',bt:'Die Jägerin der Berge',m:'GLUTES!'},bp:{bw:'FREYA',bt:'Die Schildmaid',m:'BRUST!'},dl:{bw:'BRYNHILD',bt:'Die Walküre',m:'RÜCKEN!'},oh:{bw:'SIF',bt:'Die Goldhaarige',m:'SCHULTERN!'}},
+  acc:{sq:'#ff3d9a',bp:'#d6336c',dl:'#ff6fb5',oh:'#b5179e'},figT:{sq:[.56,.61],bp:[.43,.37],dl:[.62,.34],oh:[.62,.34]},figBx:{sq:880,bp:880,dl:880,oh:880}}
 };
 function MS(){const p=curP();return MASCOTS[(p&&p.mascot)||'tiere']||MASCOTS.tiere;}
 function bubble(ctx,x,y,t,tx,ty,F,fillc){
   ctx.save();ctx.font='900 34px '+F;const w=ctx.measureText(t).width+44,h=58;
   ctx.fillStyle=fillc||'#fff6a8';ctx.strokeStyle=OUT;ctx.lineWidth=7;ctx.lineJoin='round';
-  ctx.beginPath();ctx.moveTo(x-20,y+h/2);ctx.lineTo(tx,ty);ctx.lineTo(x+20,y+h/2);ctx.closePath();ctx.fill();ctx.stroke();
   rrect(ctx,x-w/2,y-h/2,w,h,22);ctx.fill();ctx.stroke();
   ctx.fillStyle=OUT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+2);ctx.restore();
 }
@@ -892,7 +891,7 @@ function viewNew(){
    +'<div class="mut">Jedes Profil hat eigene Daten, Farben, Sounds und Übungen. Später kannst du weitere Profile anlegen und alles ändern.</div>'
    +'<label>Name</label><input id="np_name" type="text" maxlength="24" placeholder="z. B. Lena" value="'+esc(o.name)+'" oninput="NEWP.name=this.value">'
    +(o.err?'<div class="note" style="margin-top:8px">'+o.err+'</div>':'')
-   +'<label>Schnellauswahl</label><div class="chips"><button class="chip" onclick="npPreset(\'klassisch\')">Klassisch</button><button class="chip" onclick="npPreset(\'pink\')">Pink &amp; Katzen</button></div>'
+   +'<label>Schnellauswahl</label><div class="chips"><button class="chip" onclick="npPreset(\'klassisch\')">Klassisch</button><button class="chip" onclick="npPreset(\'pink\')">Pink &amp; Göttinnen</button></div>'
    +'<label>Farbe</label>'+chipsFor(THEMEOPTS(),o.theme,'theme')
    +'<label>Darstellung</label>'+chipsFor(MODES,o.mode,'mode')
    +'<label>Maskottchen auf dem Ergebnisbild</label>'+chipsFor(MASCOTOPTS(),o.mascot,'mascot')+'<div class="mut" style="margin-top:4px">'+MASCOTS[o.mascot].n+'</div>'
