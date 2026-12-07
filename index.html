@@ -106,18 +106,18 @@ const TEMPLATES={
    dl:['Dips 5x10','Latzug 5x10','Bizeps-Curl 3x12','Toes-to-Bar 3x10'],
    oh:['Klimmzüge 5x8','Kabelrudern 3x12','Reverse Hyper 5x10','Cable Fly (unten → oben) 4x12-15','GHD Side Crunch 3x12']},
   D:['Kabelrudern 2x12','Toes-to-Bar 2x8-12']},
- glute:{short:'Glute-Fokus',desc:'Hip Thrust, Kickbacks, Cable-Abduktor, Face Pulls; kleinere TM-Steigerungen',step:{sq:2.5,bp:1.25,dl:2.5,oh:1.25},act:true,
+ glute:{short:'Glute-Fokus',desc:'Wie Standard (Dips, Klimmzüge, Seal Row, Reverse Hyper) + Hip Thrust, Kickbacks, Abduktor; kleinere TM-Steigerungen',step:{sq:2.5,bp:1.25,dl:2.5,oh:1.25},act:true,
   L:{
-   sq:['Hip Thrust 3x8-12','Latzug 3x10-12','Cable Kickbacks 3x12-15','Knee Raises 3x10-15'],
-   bp:['Kabelrudern 3x10-12','Face Pulls 3x15','Reverse Hyper 3x10-12','Cable-Abduktor 3x12-15'],
-   dl:['Hip Thrust 3x8-12','Latzug 3x10-12','Cable-Abduktor 3x12-15','Cable Kickbacks 3x12-15'],
-   oh:['Kabelrudern 3x12','Face Pulls 3x15','Reverse Hyper 3x10-12','Cable Kickbacks 3x12-15','Knee Raises 3x10-15']},
+   sq:['Dips 3x10-12','Seal Row 3x10-12','Cable Kickbacks 3x12-15'],
+   bp:['Klimmzüge 3x8-10','Hip Thrust 3x8-12','Reverse Hyper 3x10-12','Cable-Abduktor 3x12-15'],
+   dl:['Dips 3x10-12','Seal Row 3x10-12','Cable-Abduktor 3x12-15','Cable Kickbacks 3x12-15'],
+   oh:['Klimmzüge 3x8-10','Hip Thrust 3x8-12','Reverse Hyper 3x10-12','Cable Kickbacks 3x12-15']},
   A:{
-   sq:['Hip Thrust 4x8-10','Latzug 5x10','Cable Kickbacks 3x12-15','Knee Raises 3x10'],
-   bp:['Kabelrudern 5x10','Face Pulls 3x15','Reverse Hyper 5x10','Cable-Abduktor 3x12-15'],
-   dl:['Hip Thrust 4x8-10','Latzug 5x10','Cable-Abduktor 3x12-15','Cable Kickbacks 3x12-15'],
-   oh:['Kabelrudern 3x12','Face Pulls 3x15','Reverse Hyper 5x10','Cable Kickbacks 3x12-15','Knee Raises 3x10']},
-  D:['Hip Thrust 2x10','Kabelrudern 2x12']}
+   sq:['Dips 5x10','Seal Row 3x12','Cable Kickbacks 3x12-15'],
+   bp:['Klimmzüge 5x8','Hip Thrust 4x8-10','Reverse Hyper 5x10','Cable-Abduktor 3x12-15'],
+   dl:['Dips 5x10','Seal Row 3x12','Cable-Abduktor 3x12-15','Cable Kickbacks 3x12-15'],
+   oh:['Klimmzüge 5x8','Hip Thrust 4x8-10','Reverse Hyper 5x10','Cable Kickbacks 3x12-15']},
+  D:['Hip Thrust 2x10','Seal Row 2x12']}
 };
 function TPL(S){return TEMPLATES[(S&&S.cfg&&S.cfg.tpl)||'standard']||TEMPLATES.standard;}
 const POOL=['Latzug','Kabelrudern','Seal Row','Klimmzüge','Dips','Seitheben (Kabel)','Shrugs','Bizeps-Curl','Trizeps-Pushdown','Cable Fly (unten → oben)','Toes-to-Bar','GHD Side Crunch','Reverse Hyper','Hip Thrust','Cable Kickbacks','Cable-Abduktor','Kabel-Adduktion','Rumänisches Kreuzheben','Cable Pull-Through','Reverse Lunges','Bulgarian Split Squats','Glute Bridge','Face Pulls','Knee Raises','Seitliche Planke','Copenhagen Plank'];
@@ -170,12 +170,12 @@ function ensureCur(S){
   const p=plan(S);
   S.cur={main:p.main.map(m=>({reps:m.r,done:false})),warm:p.warm.map(()=>false),
     extra:p.extra?Array(p.extra.sets).fill(false):[],
-    acc:p.acc.map(a=>({d:Array(a.sets).fill(false),r:Array(a.sets).fill(defReps(a.reps)),w:(S.lastW&&S.lastW[a.name])||''}))};
+    acc:p.acc.map(a=>({d:Array(a.sets).fill(false),r:Array(a.sets).fill(defReps(a.reps)),w:(S.lastW&&S.lastW[a.name])||'',b:BW.indexOf(a.name)>=0&&(!!TPL(S).assist||!!(S.lastBand&&S.lastBand[a.name]))}))};
 }
 function rebuildAcc(S){
   if(!S.cur)return;
   const p=plan(S);
-  S.cur.acc=p.acc.map(a=>({d:Array(a.sets).fill(false),r:Array(a.sets).fill(defReps(a.reps)),w:(S.lastW&&S.lastW[a.name])||''}));
+  S.cur.acc=p.acc.map(a=>({d:Array(a.sets).fill(false),r:Array(a.sets).fill(defReps(a.reps)),w:(S.lastW&&S.lastW[a.name])||'',b:BW.indexOf(a.name)>=0&&(!!TPL(S).assist||!!(S.lastBand&&S.lastBand[a.name]))}));
 }
 function defReps(s){const m=/(\d+)/.exec(String(s||''));return m?parseInt(m[1],10):0;}
 function repTop(s){const m=/(\d+)\s*-\s*(\d+)\s*$/.exec(String(s||''));return m?parseInt(m[2],10):0;}
@@ -237,16 +237,24 @@ function finishSession(S,date){
   let accDone=0,accTot=0;const accs=[];
   c.acc.forEach((a,i)=>{
     accTot+=a.d.length;accDone+=a.d.filter(Boolean).length;
-    const w=parseFloat(String(a.w).replace(',','.'));
-    if(a.d.some(Boolean)&&w>0){S.lastW=S.lastW||{};S.lastW[p.acc[i].name]=w;}
-    if(a.d.some(Boolean))accs.push({n:p.acc[i].name,w:w>0?w:0,r:a.d.map((x,j)=>x?(a.r?a.r[j]:0):null).filter(x=>x!==null)});
+    const asst=BW.indexOf(p.acc[i].name)>=0&&!!TPL(S).assist;
+    const band=asst||(!!a.b&&BW.indexOf(p.acc[i].name)>=0);
+    const raw=parseFloat(String(a.w).replace(',','.'));
+    const w=band?0:raw,sup=asst&&raw>0?raw:0;
+    S.lastBand=S.lastBand||{};
+    if(BW.indexOf(p.acc[i].name)>=0&&a.d.some(Boolean)&&!asst)S.lastBand[p.acc[i].name]=band;
+    if(a.d.some(Boolean)&&(w>0||sup>0)){S.lastW=S.lastW||{};S.lastW[p.acc[i].name]=w>0?w:sup;}
+    if(a.d.some(Boolean)){const en={n:p.acc[i].name,w:w>0?w:0,r:a.d.map((x,j)=>x?(a.r?a.r[j]:0):null).filter(x=>x!==null)};if(band)en.band=true;if(sup>0)en.sup=sup;accs.push(en);}
   });
   const upN=[];S.accUp=S.accUp||{};S.accStreak=S.accStreak||{};
   c.acc.forEach((a,i)=>{
     const n=p.acc[i].name,top=repTop(p.acc[i].reps),fix=top?0:defReps(p.acc[i].reps),need=top||fix;
     if(a.d.some(Boolean))delete S.accUp[n];
     if(!need||!a.d.length||!a.d.some(Boolean))return;
-    const w=parseFloat(String(a.w).replace(',','.')),bw=BW.indexOf(n)>=0;
+    const asst=BW.indexOf(n)>=0&&!!TPL(S).assist;
+    const band=asst||(!!a.b&&BW.indexOf(n)>=0);
+    const raw=parseFloat(String(a.w).replace(',','.')),sup=asst&&raw>0?raw:0;
+    const w=band?0:raw,bw=BW.indexOf(n)>=0;
     const hit=a.d.every(Boolean)&&a.r.every(x=>x>=need);
     let go=false;
     if(top)go=hit;
@@ -255,6 +263,9 @@ function finishSession(S,date){
       S.accBonus=S.accBonus||{};const bo=(S.accBonus[n]||0);
       if(bo<8){S.accBonus[n]=bo+1;const q=plan(S).acc.find(x=>x.name===n);upN.push(n+': Ziel geschafft – nächstes Mal 1 Wdh. mehr pro Satz'+(q?' ('+q.sets+' × '+q.reps+')':''));}
       else upN.push(n+': Ziel geschafft – bei dieser Wiederholungszahl lieber langsamer ausführen (3 s ablassen) oder einen Satz mehr');
+    }else if(go&&band){
+      if(sup>0){const nw=Math.max(0,Math.round((sup-(PSTEP[n]||2.5))*100)/100);S.lastW=S.lastW||{};S.lastW[n]=nw;upN.push(n+': mit Unterstützung geschafft – nächstes Mal '+(nw>0?'nur noch '+fmt(nw)+' kg Unterstützung':'ohne Unterstützung probieren'));}
+      else upN.push(n+': mit Unterstützung geschafft – nächstes Mal weniger Unterstützung bzw. dünneres Band probieren');
     }else if(go&&(w>0||bw)){
       const stp=PSTEP[n]||2.5,nw=Math.round(((w>0?w:0)+stp)*100)/100;
       S.lastW=S.lastW||{};S.lastW[n]=nw;S.accUp[n]=stp;
@@ -462,6 +473,7 @@ function normalize(x){
   s.cfg.sound=Object.assign(defState().cfg.sound,xc.sound||{});
   if(!s.lastW)s.lastW={};
   if(!s.accUp)s.accUp={};
+  if(!s.lastBand)s.lastBand={};
   if(!s.accStreak)s.accStreak={};
   if(!s.accBonus)s.accBonus={};
   ['lastW','accUp','accStreak','accBonus'].forEach(k=>{if(s[k]&&s[k]['Cable Chest Fly']!==undefined){s[k]['Cable Fly (unten → oben)']=s[k]['Cable Chest Fly'];delete s[k]['Cable Chest Fly'];}});
@@ -702,8 +714,9 @@ function viewHeute(){
   p.acc.forEach((a,i)=>{
     const ca=c.acc[i];
     const bw=BW.indexOf(a.name)>=0;
-    h+='<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row" style="border:0;padding:0"><div class="lab"><b>'+a.name+'</b><small>Ziel '+a.sets+' × '+(a.reps||'')+(bw?' · Zusatzgewicht':'')+(UNI.indexOf(a.name)>=0?' · Sätze pro Seite':'')+(NOWT.indexOf(a.name)>=0?' · steigert über Wdh.':'')+(repTop(a.reps)?' · bei '+repTop(a.reps)+' in allen Sätzen: steigern':defReps(a.reps)?' · Ziel 2× in Folge: steigern':'')+(!bw&&NOWT.indexOf(a.name)<0&&!(ca.w>0)?' · Gewicht eintragen':'')+(S.accUp&&S.accUp[a.name]?' · <span class="tag">↑ +'+fmt(S.accUp[a.name])+' kg gesteigert</span>':'')+'</small></div>'
-      +(NOWT.indexOf(a.name)>=0?'':'<input class="w" type="number" inputmode="decimal" step="0.5" placeholder="'+(bw?'+kg':'kg')+'" value="'+(ca.w===''?'':ca.w)+'" onchange="setW('+i+',this.value)">')+'</div>';
+    h+='<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row" style="border:0;padding:0"><div class="lab"><b>'+a.name+'</b><small>Ziel '+a.sets+' × '+(a.reps||'')+(bw?(TPL(S).assist?' · mit Unterstützung (kg Unterstützung eintragen, sinkt bei Steigerung)':' · Zusatzgewicht'):'')+(UNI.indexOf(a.name)>=0?' · Sätze pro Seite':'')+(NOWT.indexOf(a.name)>=0?' · steigert über Wdh.':'')+(repTop(a.reps)?' · bei '+repTop(a.reps)+' in allen Sätzen: steigern':defReps(a.reps)?' · Ziel 2× in Folge: steigern':'')+(!bw&&NOWT.indexOf(a.name)<0&&!(ca.w>0)?' · Gewicht eintragen':'')+(S.accUp&&S.accUp[a.name]?' · <span class="tag">↑ +'+fmt(S.accUp[a.name])+' kg gesteigert</span>':'')+'</small></div>'
+      +(NOWT.indexOf(a.name)>=0?'':'<input class="w" type="number" inputmode="decimal" step="0.5" placeholder="'+(bw?(TPL(S).assist?'Unterst. kg':'+kg'):'kg')+'" value="'+(ca.w===''?'':ca.w)+'"'+(bw&&ca.b&&!TPL(S).assist?' disabled style="opacity:.4"':'')+' onchange="setW('+i+',this.value)">')+'</div>'
+      +(bw&&!TPL(S).assist?'<label style="display:flex;align-items:center;gap:8px;padding:6px 0 2px;font-size:14px"><input type="checkbox" style="width:22px;height:22px"'+(ca.b?' checked':'')+' onchange="setBand('+i+',this.checked)"> mit Unterstützung</label>':'');
     ca.d.forEach((x,j)=>{
       h+='<div class="row" style="padding:4px 0"><button class="chk'+(x?' on':'')+'" onclick="tas('+i+','+j+')">'+(x?'✓':(j+1))+'</button><div class="lab"><small style="display:inline">Satz '+(j+1)+' · Wiederholungen</small></div>'
         +'<div class="step"><button onclick="ar('+i+','+j+',-1)">−</button><span>'+ca.r[j]+'</span><button onclick="ar('+i+','+j+',1)">+</button></div></div>';
@@ -767,7 +780,7 @@ const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','Sept
 function entryRow(e){
   return '<div class="row"><div class="lab"><b>'+NAME[e.lift]+'</b> '+(e.failed?'<span class="tag">verfehlt</span>':'')+'<small>B'+e.block+' '+e.stage+' W'+e.week+' · TM '+fmt(e.tm)+'</small>'
     +'<small>'+e.sets.map(s=>fmt(s.w)+'×'+s.r).join(' · ')+' · Zusatz '+e.extra+' · Assistenzübungen '+e.acc+'</small>'
-    +(e.accs||[]).map(a=>'<small>'+a.n+': '+a.r.join(' / ')+' Wdh.'+(a.w?' · '+(BW.indexOf(a.n)>=0?'+':'')+fmt(a.w)+' kg':'')+'</small>').join('')+'<button class="btn sec" style="margin-top:6px" onclick="openShare('+S.history.indexOf(e)+')">Als Bild teilen</button>'
+    +(e.accs||[]).map(a=>'<small>'+a.n+': '+a.r.join(' / ')+' Wdh.'+(a.band?' · mit Unterstützung'+(a.sup?' '+fmt(a.sup)+' kg':''):a.w?' · '+(BW.indexOf(a.n)>=0?'+':'')+fmt(a.w)+' kg':'')+'</small>').join('')+'<button class="btn sec" style="margin-top:6px" onclick="openShare('+S.history.indexOf(e)+')">Als Bild teilen</button>'
     +'<label style="margin-top:8px">Datum verschieben</label><input type="date" value="'+e.d+'" onchange="moveEntry('+S.history.indexOf(e)+',this.value)"></div></div>';
 }
 function moveEntry(i,nd){
@@ -958,6 +971,7 @@ function rep(i,d){const m=S.cur.main[i];m.reps=Math.max(0,m.reps+d);if(m.reps>0&
 function tx(i){S.cur.extra[i]=!S.cur.extra[i];if(S.cur.extra[i])autoRest('extra');save();render();}
 function tas(i,j){const a=S.cur.acc[i];a.d[j]=!a.d[j];if(a.d[j])autoRest('acc');save();render();}
 function setW(i,v){S.cur.acc[i].w=v;save();}
+function setBand(i,v){S.cur.acc[i].b=!!v;save();render();}
 function ar(i,j,d){const a=S.cur.acc[i];a.r[j]=Math.max(0,a.r[j]+d);save();render();}
 function customTimer(){const v=parseInt($('ct').value,10);if(v>0)startTimer(v);}
 function toggleAuto(){S.cfg.rest.auto=!S.cfg.rest.auto;save();render();}
