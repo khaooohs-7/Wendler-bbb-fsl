@@ -73,13 +73,61 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 2px}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .calhead button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
 .w{width:84px!important;text-align:right}
+
+.msw{display:flex;gap:8px;padding:10px 12px 0;max-width:640px;margin:0 auto}
+.msw button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
+.msw button.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+#endu .tabs{display:none!important}#endu{padding-bottom:84px}
+.cal button.cd::after{content:'';position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#2b7fff}
 </style>
+<link rel="stylesheet" href="endu.css">
 </head>
 <body>
 <header><div><h1>5/3/1 Forever</h1><div class="sub" id="sub"></div></div><button id="pbtn" onclick="setTab('prof')" style="display:none"></button></header>
+<div class="msw"><button id="m-k" class="on" onclick="setMode('k')">Kraft</button><button id="m-e" onclick="setMode('e')">Cardio</button><button id="m-p" onclick="setMode('p')">Plyo</button></div>
 <main id="app"><div class="card">Lade …</div></main>
 <div id="tbar"><div class="t" id="tt"></div><button onclick="addTimer(30)" id="tplus">+30 s</button><button onclick="stopTimer()">Stopp</button></div>
 <nav id="nav"></nav>
+<div id="endu" hidden>
+
+
+<header class="pulse" id="pulse">
+
+<div class="hr"><span id="bpm" class="bpm">–</span><span class="unit">bpm</span></div>
+<div class="hrmeta"><span id="pct">kein Signal</span><span id="zone" class="chip">Kein Gurt</span></div>
+<button id="btn-hr" class="btn small" type="button">Gurt verbinden</button>
+</header>
+<div id="hrmsg" class="msg" hidden>
+
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Bereiche">
+
+<button class="tab" type="button" role="tab" data-tab="cardio" aria-selected="true">Cardio</button>
+<button class="tab" type="button" role="tab" data-tab="plyo" aria-selected="false">Plyo</button>
+<button class="tab" type="button" role="tab" data-tab="log" aria-selected="false">Verlauf</button>
+<button class="tab" type="button" role="tab" data-tab="info" aria-selected="false">Setup</button>
+</nav>
+
+<main>
+<div class="weeks" id="weeks" role="group" aria-label="Stufe wählen"></div>
+<section id="tab-cardio" class="stack">
+</section>
+<section id="tab-plyo" class="stack" hidden>
+</section>
+<section id="tab-log" class="stack" hidden>
+</section>
+<section id="tab-info" class="stack" hidden>
+</section>
+</main>
+
+<div id="restbar" hidden><span>Pause</span><span class="t" id="resttime">0:00</span><button class="btn small" id="restskip" type="button">Überspringen</button></div>
+
+<div id="run" hidden role="dialog" aria-modal="true" aria-label="Einheit">
+</div>
+
+
+</div>
 <script>
 //ENGINE_START
 const LIFTS=['sq','bp','dl','oh'];
@@ -449,6 +497,15 @@ function applyTheme(p){
 }
 const PK='p531_profiles',AK='p531_active';
 let PROF={list:[],active:null};
+window.enduGet=function(){return S&&S.endu};
+window.enduSet=function(e){if(!S)return;S.endu=e;save()};
+window.enduW=function(){return {order:ord(S),day:S.day,hist:(S.history||[]).map(function(e){return {d:e.d,l:e.lift}})}};
+function cardioDays(){const o={};((S.endu&&S.endu.history)||[]).forEach(function(e){try{const k=ymd(new Date(e.ts));(o[k]=o[k]||[]).push(e)}catch(x){}});return o}
+let MODE='k';
+let ETAB='cardio';
+function enduNav(){const T=[['cardio','Cardio'],['plyo','Plyo'],['kal','Kalender'],['log','Verlauf'],['info','Setup']];$('nav').style.display='';$('nav').innerHTML=T.map(t=>'<button class="'+(ETAB===t[0]?'on':'')+'" onclick="enduGo(\''+t[0]+'\')">'+t[1]+'</button>').join('')}
+function enduGo(t){MODE='e';ETAB=t;const k=t==='kal';$('app').hidden=!k;$('endu').hidden=k;const tb=$('tbar');if(tb)tb.style.display='none';if(k){TAB='kal';render()}else{try{window.ENDU.go(t)}catch(x){}}enduNav();$('m-k').className='';$('m-e').className=(t==='plyo')?'':'on';$('m-p').className=(t==='plyo')?'on':'';window.scrollTo(0,0)}
+function setMode(m){if(m==='k'){MODE='k';$('app').hidden=false;$('nav').style.display='';$('endu').hidden=true;paintTimer();render();$('m-k').className='on';$('m-e').className='';$('m-p').className='';window.scrollTo(0,0)}else enduGo(m==='p'?'plyo':'cardio')}
 let S=null,TAB='heute',CAL=null,NEWP=null,FIRST=false,DELC=0;
 function pLoad(){
   try{const x=JSON.parse(localStorage.getItem(PK)||'null');if(x&&Array.isArray(x.list))PROF.list=x.list.filter(p=>p&&p.id);}catch(e){}
@@ -799,19 +856,24 @@ function viewKal(){
   const total=Object.keys(S.days).reduce((n,k)=>n+S.days[k].length,0);
   const prefix=CAL.y+'-'+String(CAL.m+1).padStart(2,'0');
   const inMonth=Object.keys(S.days).filter(k=>k.indexOf(prefix)===0).reduce((n,k)=>n+S.days[k].length,0);
+  const CD=cardioDays();
+  function cnt(f){let c=0,p=0;Object.keys(CD).filter(f).forEach(function(k){CD[k].forEach(function(e){if(e.type==='plyo')p++;else c++})});return [c,p]}
+  function cmo(px){const r=cnt(function(k){return k.indexOf(px)===0});return ' · '+r[0]+' Cardio · '+r[1]+' Plyo'}
+  function ctot(){const r=cnt(function(){return true});return ' · '+r[0]+' Cardio · '+r[1]+' Plyo'}
   let h='<div class="card"><div class="calhead"><button onclick="calMove(-1)">‹</button><b>'+MON[CAL.m]+' '+CAL.y+'</b><button onclick="calMove(1)">›</button></div><div class="cal">';
   ['Mo','Di','Mi','Do','Fr','Sa','So'].forEach(d=>h+='<div class="h">'+d+'</div>');
   for(let i=0;i<off;i++)h+='<button class="empty"></button>';
   for(let d=1;d<=nd;d++){
     const key=prefix+'-'+String(d).padStart(2,'0'),ls=S.days[key];
-    h+='<button class="'+(ls?'has ':'')+(key===today?'today ':'')+(key===CAL.sel?'sel':'')+'" onclick="calSel(\''+key+'\')">'+d+(ls?'<small>'+ls.map(l=>SHORT[l]).join(' ')+'</small>':'')+'</button>';
+    h+='<button class="'+(ls?'has ':'')+(CD[key]?'cd ':'')+(key===today?'today ':'')+(key===CAL.sel?'sel':'')+'" onclick="calSel(\''+key+'\')">'+d+(ls?'<small>'+ls.map(l=>SHORT[l]).join(' ')+'</small>':'')+'</button>';
   }
-  h+='</div><div class="mut" style="margin-top:8px">Diesen Monat: '+inMonth+' Einheiten · Gesamt: '+total+'</div></div>';
+  h+='</div><div class="mut" style="margin-top:8px">Diesen Monat: '+inMonth+' Kraft'+cmo(prefix)+' · Gesamt: '+total+' Kraft'+ctot()+'</div></div>';
   const ents=S.history.filter(e=>e.d===CAL.sel);
   h+='<div class="card"><h2>'+CAL.sel.split('-').reverse().join('.')+'</h2>';
   if(ents.length)h+=ents.map(entryRow).join('');
   else if(S.days[CAL.sel])h+='<div class="mut">'+S.days[CAL.sel].map(l=>NAME[l]).join(', ')+' (Details nicht mehr gespeichert)</div>';
-  else h+='<div class="mut">Kein Training an diesem Tag.</div>';
+  else if(!CD[CAL.sel])h+='<div class="mut">Kein Training an diesem Tag.</div>';
+  (CD[CAL.sel]||[]).forEach(function(c){h+='<div class="row"><div class="lab"><b>'+(c.type==='plyo'?'Plyo':'Cardio')+': '+c.title+'</b><small>'+(c.kind==='z2'?'Zone 2':'Stufe '+c.week)+(c.mode?' · '+c.mode:'')+(c.env==='out'?' · Outdoor':'')+'</small></div></div>'});
   h+='</div>';
   if(S.history.length)h+='<div class="card"><h2>Letzte Einheiten</h2>'+S.history.slice(0,15).map(e=>'<div class="mut" style="margin-top:6px">'+e.d+'</div>'+entryRow(e)).join('')+'</div>';
   return h;
@@ -962,7 +1024,7 @@ function render(){
   const V={heute:viewHeute,plan:viewPlan,kal:viewKal,test:viewTest,acc:viewAcc,share:viewShare,einst:viewEinst,prof:viewProf,new:viewNew};
   $('app').innerHTML=(V[TAB]||viewHeute)();
   if(TAB==='share')paintShare();
-  $('nav').innerHTML=(!S||TAB==='new')?'':[['heute','Heute'],['plan','Plan'],['kal','Kalender'],['test','1RM-Test'],['einst','Mehr']].map(t=>'<button class="'+((TAB===t[0]||(t[0]==='einst'&&(TAB==='acc'||TAB==='prof')))?'on':'')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>').join('');
+  $('nav').innerHTML=(!S||TAB==='new')?'':[['heute','Heute'],['plan','Plan'],['kal','Kalender'],['test','1RM-Test'],['einst','Mehr']].map(t=>'<button class="'+((TAB===t[0]||(t[0]==='einst'&&(TAB==='acc'||TAB==='prof')))?'on':'')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>').join('');if(MODE==='e')enduNav();{const mw=document.querySelector('.msw');if(mw)mw.style.display=(!S||TAB==='new')?'none':''}
 }
 /* Handler */
 function tw(i){S.cur.warm[i]=!S.cur.warm[i];save();render();}
@@ -1033,5 +1095,6 @@ boot();
 <script>
 try{if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/claude\.(ai|site)|claudeusercontent/.test(location.hostname)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}}catch(e){}
 </script>
+<script src="endu.js"></script>
 </body>
 </html>

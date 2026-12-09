@@ -1,5 +1,5 @@
-const CACHE='wendler-v26';
-const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const CACHE='wendler-v27';
+const CORE=['./','index.html','endu.js','endu.css','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 const OPT=['fig-sq.png','fig-bp.png','fig-dl.png','fig-oh.png','cat-sq.png','cat-bp.png','cat-dl.png','cat-oh.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE).then(()=>Promise.all(OPT.map(u=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()));
