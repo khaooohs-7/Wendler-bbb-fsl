@@ -700,9 +700,9 @@ function sprintSpec(list,out,dm){
  var k=-1;list.forEach(function(e,i){if(k<0&&(e.spr||e.dev))k=i});
  if(k<0)return null;
  var e=list[k],m=/(\d+)\s*s/.exec(String(e.reps)),work=m?parseInt(m[1],10):(/30/.test(e.n)?8:6);
- return {idx:k,sets:e.sets,work:work,rest:e.rest,warm:out?300:180,cool:120,
+ return {idx:k,sets:e.sets,work:work,rest:e.rest,warm:out?120:90,cool:120,
   wlab:out?'Einlaufen':'Einfahren',
-  whint:out?'Locker traben, Beinpendel, zwei bis drei Steigerungen.':'Locker treten, zwei bis drei kurze Steigerungen zum Schluss.',
+  whint:out?'Locker traben und zwei Steigerungen, du bist ja schon warm.':'Locker treten und zum Schluss zwei kurze Steigerungen, du bist ja schon warm.',
   slab:'Sprint',shint:e.dev?dm.tip.spr:e.cue,
   rlab:'Pause',rhint:out?'Zurückgehen und locker atmen.':'Ganz locker weiterrollen und durchatmen.'};
 }
@@ -770,6 +770,7 @@ function renderPlyo(){
  var cset=rot?(S.prw===3?3:2):(S.ps<3?2:3);
  if(!out){var pe={n:'Pallof Press',pallof:1,sets:cset,reps:'8 je Seite',rest:45,cue:'Kabel seitlich auf Brusthöhe, Hände vor der Brust, Arme nach vorn drücken und 2 Sekunden halten. Der Rumpf dreht nicht mit.'};if(rot){list=list.concat([pe])}else{var dv=list.filter(function(e){return e.dev});list=list.filter(function(e){return !e.dev}).concat([pe]).concat(dv)}}
  if(out)list=list.concat([{n:'Suitcase Carry',carry:1,sets:cset,reps:'20 m je Seite',rest:60,cue:'Gewicht in einer Hand seitlich tragen, aufrecht bleiben, Schultern waagerecht, nicht zur Seite lehnen. Danach die Hand wechseln.'}]);
+ if(rot){var spi=-1;list.forEach(function(e,i){if(spi<0&&e.spr)spi=i});if(spi>=0){var spe=list.splice(spi,1)[0];list.push(spe)}}
  list=list.map(function(e){return light?Object.assign({},e,{sets:Math.max(rot?1:2,e.sets-1)}):e});
  var contacts=0;list.forEach(function(e){if(e.cps)contacts+=e.sets*e.cps});
  var dm=modeBy(S.mode);if(['bike','row','air'].indexOf(dm.id)<0)dm=modeBy('bike');
@@ -806,7 +807,7 @@ function renderPlyo(){
   head='<p class="sm"><b>Plyo: Stufe '+S.ps+' von '+PST.length+' ('+PSN[S.ps-1]+').</b> Zwei gute Einheiten in Folge (alle Sätze, Beine nicht müde) bringen die nächste Stufe'+(S.pok?' (bisher '+S.pok+')':'')+'.'+(light?' <b>Diese Einheit ist leichter</b> (jede vierte, zur Erholung).':'')+'</p>';
  }
  $('#tab-plyo').innerHTML=(isDL()?'<p class="sm"><b>Deload-Woche:</b> Plyo mit einem Satz weniger und lockerer Ausführung. '+(rot?'Typ, Woche und Niveau bleiben, wie sie sind.':'Die Stufe bleibt, wie sie ist.')+'</p>':'')+head+'<p class="lead">Qualität vor Menge. Volle Pausen, weiche Landungen, rutschfester Boden. Wenn möglich mindestens 48 Stunden vor Kniebeuge oder Kreuzheben.</p>'+envb+
- '<article class="card"><div class="row"><span class="tag hard">Plyo</span>'+(isDone(p.id)?'<span class="done">✓ erledigt</span>':'')+'</div><h3>'+p.title+'</h3><p class="sm">'+wu+'</p><div><div class="sm" style="margin-bottom:6px">Wie fühlen sich die Beine an?</div><div class="ready">'+rd+'</div></div>'+warn+(sp?'<div><button class="btn" id="sprt-go" type="button">Sprint-Timer starten ('+sp.sets+' × '+sp.work+' s)</button><p class="sm">'+sp.wlab+' '+fmt(sp.warm)+', dann '+sp.sets+' Sprints mit '+sp.rest+' s Pause, danach '+fmt(sp.cool)+' Ausfahren. Läuft von allein weiter, mit Signalton.</p></div>':'')+ex+
+ '<article class="card"><div class="row"><span class="tag hard">Plyo</span>'+(isDone(p.id)?'<span class="done">✓ erledigt</span>':'')+'</div><h3>'+p.title+'</h3><p class="sm">'+wu+'</p><div><div class="sm" style="margin-bottom:6px">Wie fühlen sich die Beine an?</div><div class="ready">'+rd+'</div></div>'+warn+ex+(sp?'<div><button class="btn" id="sprt-go" type="button">Sprint-Timer starten ('+sp.sets+' × '+sp.work+' s)</button><p class="sm">'+sp.wlab+' '+fmt(sp.warm)+', dann '+sp.sets+' Sprints mit '+sp.rest+' s Pause, danach '+fmt(sp.cool)+' Ausfahren. Läuft von allein weiter, mit Signalton.</p></div>':'')+
  '<button class="btn primary" id="plyo-save" type="button">Einheit speichern ('+doneN+'/'+total+' Sätze)</button></article>';
  $$('#tab-plyo .setbtn').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.k;if(st.done[k]){delete st.done[k];stopRest()}else{st.done[k]=1;startRest(parseInt(b.dataset.r,10))}renderPlyo()})});
  if($('#sprt-go'))$('#sprt-go').addEventListener('click',function(){sprintStart(sp,function(n){for(var k=0;k<n&&k<list[sp.idx].sets;k++)st.done[sp.idx+'-'+k]=1;renderPlyo()})});
