@@ -126,6 +126,83 @@ var PST=[WEEKS[0].plyo,WEEKS[1].plyo,WEEKS[2].plyo,
   {n:'Gerätesprint',dev:1,sets:8,reps:'10 s',rest:90,cue:'Dämpfer 6, maximal.'}]}];
 OUTDOOR['4p']=[{n:'Pogo-Hops',sets:2,reps:'20',rest:45,cue:'Schnell und leicht.'},{n:'Standweitsprung',sets:4,reps:'3',rest:90,cue:'Weit, Landung halten.'},{n:'Skater-Bounds',sets:3,reps:'5 je Seite',rest:60,cue:'Stabil landen.'},{n:'Sprint 30 m',sets:6,reps:'1',rest:120,cue:'Maximal, volle Pause.'}];
 OUTDOOR['5p']=[{n:'Pogo-Hops',sets:2,reps:'15',rest:45,cue:'Locker und schnell.'},{n:'Einbeinige Hops',sets:3,reps:'4 je Seite',rest:75,cue:'Landung 2 Sekunden stabil halten.'},{n:'Bounding',sets:3,reps:'6 Schritte',rest:90,cue:'Weite, kraftvolle Sprungschritte.'},{n:'Sprint 30 m',sets:6,reps:'1',rest:120,cue:'Maximal, volle Pause.'}];
+/* ---------- Plyo-Rotation (Typ A/B/C, Vier-Wochen-Zyklus) ---------- */
+var RTYPES=[{t:'A',n:'Vertikal'},{t:'B',n:'Horizontal'},{t:'C',n:'Seitlich'}];
+var RWN=['Aufbau 1','Aufbau 2','Aufbau 3','Entlastung'];
+var RLN=['Basis','Aufbau','Reaktiv'];
+function X(n,s,reps,cps,rest,cue,o){return Object.assign({n:n,s:s,reps:reps,cps:cps,rest:rest,cue:cue},o||{})}
+var R_POGO=X('Pogo-Hops',[2,2,2,2],'10',10,45,'Knie fast gestreckt, kurzer Bodenkontakt, locker und schnell. Nicht maximal hoch, sondern kurz auf dem Boden.');
+var R_SQ=X('Squat Jumps ohne Gewicht',[1,2,2,0],'5',5,60,'Maximal hoch mit Armschwung, weich landen, Hüfte nach hinten.');
+var ROTX={
+ A:[
+  X('Leiter-Hops',[1,2,2,0],'1 Lauf',8,60,'Beidbeinig in jedes Feld, kurzer Bodenkontakt, Blick nach vorn. Locker und schnell.',{fast:1,need:'ladder',alt:X('Ankle-Hops vorwärts',[1,2,2,0],'8',8,60,'Aus dem Sprunggelenk hüpfen, Knie fast gestreckt, über etwa 5 m vorwärts. Schnell und leicht.')}),
+  X('Star-Jump',[2,2,2,1],'5',5,60,'Aus der Hocke hochspringen, in der Luft Arme und Beine spreizen, mit geschlossenen Füßen weich landen.'),
+  X('Knie-Tuck-Jump',[0,2,2,0],'4',4,75,'Hoch springen, Knie in der Luft zur Brust ziehen, leise landen.'),
+  X('Split-Jump',[1,1,2,0],'4 je Seite',8,75,'Ausfallschritt-Position, hochspringen, Beine in der Luft wechseln, weich landen.'),
+  X('Box Jumps',[2,2,2,1],'3',3,90,'Beidbeiniger Absprung, weich auf der Box landen, aufrecht stehen und herunter steigen, nicht abspringen. Lieber eine niedrige Box.',{need:'box'}),
+  X('Doppel-Hops in Serie',[0,1,2,0],'5',5,75,'Fünf beidbeinige Hops hintereinander, jeder so hoch wie möglich, kurzer Kontakt.',{lvl:2}),
+  X('Drop Jumps',[0,1,1,0],'3',3,90,'Von der Stufe heruntersteigen, nach der Landung sofort hochspringen, kurzer Bodenkontakt. Nicht abspringen, sondern hinunter steigen.',{lvl:3,need:'step',stp:1})
+ ],
+ B:[
+  X('Galloping',[2,2,3,0],'10',10,60,'Galoppsprünge vorwärts über etwa 15 m, ein Bein bleibt vorn, dann wechseln. Rhythmisch und locker.',{fast:1}),
+  X('Ankle Flip',[1,2,2,0],'5 je Seite',10,60,'Im Laufschritt: Ferse zum Gesäß, schnell über das Sprunggelenk abrollen, kurzer Kontakt.',{fast:1}),
+  X('Standweitsprung',[2,3,4,2],'3',3,90,'Maximal weit, Landung 2 Sekunden halten.'),
+  X('Alternate-Leg Bound',[0,1,1,0],'6',6,90,'Weite Sprungschritte im Wechsel links und rechts, aufrecht, über etwa 20 m.',{lvl:2}),
+  X('Einbeinige Hops',[0,1,1,0],'4 je Seite',8,75,'Auf einem Bein hüpfen, Landung 2 Sekunden stabil halten.',{lvl:3})
+ ],
+ C:[
+  X('Leiter seitlich',[1,2,2,0],'1 Lauf',8,60,'Seitlich Feld für Feld, schnelle Füße, Oberkörper ruhig.',{fast:1,need:'ladder',alt:X('Diagonal-Hops',[1,2,2,0],'6',6,60,'Beidbeinig diagonal vor und zurück über zwei Linien, kurz und schnell.')}),
+  X('Side-Hops',[1,2,2,0],'8',8,60,'Beidbeinig seitlich über eine Linie hin und her, kurzer Kontakt.',{fast:1}),
+  X('Skater-Bounds',[2,2,3,1],'5 je Seite',10,60,'Seitlich abspringen, Landung stabil halten.'),
+  X('Einbeinige Seit-Hops',[0,1,1,0],'4 je Seite',8,75,'Auf einem Bein seitlich hüpfen, Landung 2 Sekunden stabil halten.',{lvl:2}),
+  X('Side-Hop mit Sprint',[0,1,1,0],'3 je Seite',6,90,'Seitlich hüpfen, sofort 5–10 m antreten.',{lvl:3})
+ ]
+};
+var ROTT={
+ slam:X('Overhead-Slam',[2,3,3,2],'5',0,60,'Ball über den Kopf, mit ganzem Körper auf den Boden schmettern. Rücken lang.',{ball:1}),
+ rot:X('Rotationswurf seitlich',[2,3,3,2],'4 je Seite',0,60,'Gegen eine stabile Wand oder in den Rebounder. Drehung aus Hüfte und Rumpf, Arme führen nur.',{ball:1}),
+ scoop:X('Scoop Toss',[0,2,3,0],'4 je Seite',0,75,'Von unten seitlich nach vorne oben schleudern, Beine drücken mit.',{ball:1}),
+ step:X('Wurf mit Schritt',[0,2,3,0],'4 je Seite',0,75,'Schritt nach vorne, Hüfte dreht ein, Ball weit nach vorne schleudern.',{ball:1,lvl:2})
+};
+var ROTTT={A:['slam','rot'],B:['slam','rot','scoop'],C:['slam','rot','step']};
+function rotPlan(){fixProg();var r=RTYPES[S.pri];return {id:'r'+r.t,title:'Plyo '+r.t+' · '+r.n,rot:true,t:r.t}}
+function rotSprint(out,T){
+ var w=S.prw,l=S.prl;
+ if(!out)return {spr:1,n:'Gerätesprint',dev:1,sets:[4,5,6,3][w-1],reps:['6 s','6 s','8 s','6 s'][w-1],rest:90,cue:''};
+ if(T==='C'&&l>=2&&(w===2||w===3))return {spr:1,n:'Hügelsprint',sets:w===2?4:5,reps:'10 s',rest:120,cue:'Steigung moderat, maximal antreten, zurück gehen.'};
+ return {spr:1,n:w===3?'Sprint 30 m':'Sprint 20 m',sets:[4,5,4,3][w-1],reps:'1',rest:w===3?120:90,cue:w===3?'Schnell, aber locker, volle Pause.':'Zügig, etwa 90 % Tempo, zurück gehen.'};
+}
+function rotList(out){
+ fixProg();
+ var w=S.prw,l=S.prl,T=RTYPES[S.pri].t,L=[];
+ function put(x){
+  if(x.lvl&&l<x.lvl)return;
+  var e=x;
+  if(x.need){var has=!out&&((x.need==='ladder'&&S.ladder.on)||(x.need==='box'&&S.box.on)||(x.need==='step'&&S.step.on));if(!has){if(x.alt)e=x.alt;else return}}
+  var sets=e.s[w-1];if(!sets)return;
+  L.push(Object.assign({},e,{sets:sets,reps:Array.isArray(e.reps)?e.reps[w-1]:e.reps}));
+ }
+ put(R_POGO);
+ ROTX[T].filter(function(x){return x.fast}).forEach(put);
+ L.push(rotSprint(out,T));
+ ROTX[T].filter(function(x){return !x.fast}).forEach(put);
+ put(R_SQ);
+ if(S.ball.on)ROTTT[T].forEach(function(k){
+  var e=ROTT[k];if(e.lvl&&l<e.lvl)return;var sets=e.s[w-1];if(!sets)return;
+  var m=S.ball.type==='slam'&&SLAMMAP[e.n];
+  L.push(Object.assign({},e,m||{},{sets:sets}));
+ });
+ return L;
+}
+function progRot(ok){
+ fixProg();
+ if(isDL())return 'Deload-Woche: Typ, Woche und Niveau bleiben, wie sie sind.';
+ var T=RTYPES[S.pri].t;
+ if(!ok)return 'Typ '+T+' in Woche '+S.prw+' wird wiederholt. Für den Fortschritt: alle Sätze und Beine nicht müde.';
+ S.pri=(S.pri+1)%3;var msg='';
+ if(S.prw<4){S.prw++}else{S.prw=1;if(S.prl<3){S.prl++;msg=' Zyklus geschafft: Niveau '+S.prl+' ('+RLN[S.prl-1]+').'}else msg=' Zyklus geschafft, das Niveau bleibt auf dem Maximum.'}
+ return 'Gut. Als Nächstes: Typ '+RTYPES[S.pri].t+' ('+RTYPES[S.pri].n+'), Woche '+S.prw+' von 4.'+msg;
+}
 var BALLX=[
  [{n:'Overhead-Slam',ball:1,sets:3,reps:'5',rest:60,cue:'Ball über den Kopf, mit ganzem Körper auf den Boden schmettern. Rücken lang.'},
   {n:'Rotationswurf seitlich',ball:1,sets:3,reps:'4 je Seite',rest:60,cue:'Gegen eine stabile Wand oder in den Rebounder. Drehung aus Hüfte und Rumpf, Arme führen nur.'}],
@@ -144,7 +221,9 @@ var BALLX=[
   {n:'Rotationssprung',ball:0,sets:3,reps:'4 je Seite',rest:75,cue:'Beidbeinig hochspringen, in der Luft eine Viertelsdrehung, stabil landen.'}]
 ];
 var SLAMMAP={'Rotationswurf seitlich':{n:'Rotations-Slam',cue:'Seitlich ausholen, mit Hüftdrehung diagonal neben dich auf den Boden schmettern. Aufrecht bleiben, die Drehung kommt aus der Hüfte.'},'Scoop Toss':{n:'Scoop-Slam',cue:'Von unten seitlich nach oben schwingen, dann mit Hüftdrehung neben dich in den Boden schmettern.'},'Wurf mit Schritt':{n:'Wurf mit Schritt',cue:'Schritt nach vorne, Hüfte dreht ein, Ball weit nach vorne werfen. Am besten draußen auf Gras, danach holen.'}};
-function fixProg(){if(!(S.pallof>0))S.pallof=10;if(!(S.carry>0))S.carry=16;if(!S.ball)S.ball={on:false,kg:5,type:'slam'};if(S.ball.type!=='wall'&&S.ball.type!=='slam')S.ball.type='slam';if([2,3,4,5,6].indexOf(S.ball.kg)<0)S.ball.kg=4;var w=S.week||1;if(!S.cs)S.cs=Math.min(7,Math.max(1,w));if(S.zs===undefined)S.zs=0;if(!S.ps)S.ps=Math.min(5,Math.max(1,w));S.cf=S.cf||0;S.pok=S.pok||0}
+var BALLKG=[4,5,7,9,10];function isDL(){try{return !!(window.isDeload&&window.isDeload())}catch(e){return false}}
+function ballKg(n){return n==='Rotations-Slam'?S.ball.kg2:S.ball.kg}
+function fixProg(){if(!(S.pallof>0))S.pallof=10;if(!(S.carry>0))S.carry=16;if(!S.ball)S.ball={on:false,kg:5,type:'slam'};if(S.ball.type!=='wall'&&S.ball.type!=='slam')S.ball.type='slam';if(BALLKG.indexOf(S.ball.kg)<0)S.ball.kg=5;if(BALLKG.indexOf(S.ball.kg2)<0)S.ball.kg2=5;var w=S.week||1;if(!S.cs)S.cs=Math.min(7,Math.max(1,w));if(S.zs===undefined)S.zs=0;if(!S.ps)S.ps=Math.min(5,Math.max(1,w));S.cf=S.cf||0;S.pok=S.pok||0;if(S.prot===undefined)S.prot=true;if(!(S.pri>=0&&S.pri<3))S.pri=0;if(!(S.prw>=1&&S.prw<=4))S.prw=1;if(!(S.prl>=1&&S.prl<=3))S.prl=1;if(!S.ladder)S.ladder={on:false};if(!S.step)S.step={on:false,h:30};if([20,30,40].indexOf(S.step.h)<0)S.step.h=30}
 function stgL(h){return h.kind==='z2'?'':(h.week?' · Stufe '+h.week:'')}
 
 /* ---------- Zustand ---------- */
@@ -160,7 +239,7 @@ function fmt(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),s=sec
 function zr(lo,hi){var a=Math.min(5,Math.max(1,Math.floor((lo-50)/10)+1)),b=Math.min(5,Math.max(1,Math.ceil((hi-50)/10)));if(b<a)b=a;return a===b?'Zone '+a:'Zone '+a+'–'+b}
 function bpmAt(p){return Math.round(S.hfmax*p/100)}
 function isDone(id){var lim=Date.now()-6*864e5;return S.history.some(function(h){return h.sid===id&&new Date(h.ts).getTime()>lim})}
-function wk(){fixProg();return {w:S.cs,name:CSN[S.cs-1],cardio:[CST[S.cs-1],zsess(S.zs)],plyo:PST[S.ps-1]}}
+function wk(){fixProg();return {w:S.cs,name:CSN[S.cs-1],cardio:isDL()?[zsess(S.zs),zsess(S.zs)]:[CST[S.cs-1],zsess(S.zs)],plyo:(S.prot?rotPlan():PST[S.ps-1])}}
 
 /* ---------- Puls (Bluetooth) ---------- */
 var lastHR=0,curBpm=null,hrDevice=null,hrOn=false;
@@ -183,6 +262,11 @@ async function subscribe(dev){
  await ch.startNotifications();
  ch.addEventListener('characteristicvaluechanged',onHR);
 }
+document.addEventListener('visibilitychange',function(){
+ if(document.visibilityState!=='visible')return;
+ if(R&&!R.finished){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){wake=l}).catch(function(){})}catch(e){}}
+ if(hrDevice&&R&&!R.finished){var st=hrDevice.gatt&&hrDevice.gatt.connected;if(!st||Date.now()-lastHR>8000){subscribe(hrDevice).then(function(){hrOn=true;showMsg('Gurt wieder verbunden.',true);setTimeout(function(){showMsg('')},2500)}).catch(function(){showMsg('Puls im Hintergrund verloren. Tippe oben auf „Gurt verbinden“.')})}}
+});
 var retried=false;
 function onDisc(){
  hrOn=false;curBpm=null;paintHR();
@@ -207,7 +291,7 @@ setInterval(function(){if(curBpm!=null&&Date.now()-lastHR>6000){curBpm=null;pain
 
 /* ---------- Töne ---------- */
 var AC=null;
-function beep(n,f){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();for(var i=0;i<n;i++){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||880;g.gain.value=.15;o.connect(g);g.connect(AC.destination);var t=AC.currentTime+i*.2;o.start(t);o.stop(t+.12)}}catch(e){}try{if(navigator.vibrate)navigator.vibrate(n===1?60:[80,60,80])}catch(e){}}
+function beep(n,f){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();for(var i=0;i<n;i++){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||880;g.gain.value=.15;o.connect(g);g.connect(AC.destination);var t=AC.currentTime+i*.2;o.start(t);o.stop(t+.12)}}catch(e){}try{if(navigator.vibrate&&localStorage.getItem('p531_vib')!=='0')navigator.vibrate(n===1?40:n===2?[120,80,120]:[300,150,300,150,300])}catch(e){}}
 
 /* ---------- Cardio: Phasen ---------- */
 function buildPhases0(s){
@@ -261,93 +345,124 @@ function shareTiles(h){
  var gm=h.mode?modeBy(h.mode).n:'–';
  return [['DAUER',mmss(h.durSec||0),''],['BLÖCKE',h.blocks&&h.blocks.length?String(h.blocks.length):'–',''],['GERÄT',gm,'']];
 }
+function nice(l){return String(l).split(' ').map(function(w,i){return (i>0&&(w==='IM'||w==='DER'))?w.toLowerCase():w.charAt(0)+w.slice(1).toLowerCase()}).join(' ')}
 function buildShareE(h){
  var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
  var F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
- var INK='#eceae4',MUT='#9aa1aa',ACC='#ff7a3d',EZ='#35b6cc',CARD='#1b1e23',LINE='#2c3036',OK='#51cf66';
- var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0f1113');g.addColorStop(1,'#181b1f');c.fillStyle=g;c.fillRect(0,0,W,H);
+ var INK='#f3f5f8',MUT='#8f9aa8',ACC='#ff7a3d',EZ='#2fc4dc',CARD='#151a21',LINE='#252c36',OK='#4cc78a';
  var hard=h.type==='plyo'||h.kind!=='z2',LC=hard?ACC:EZ;
- c.fillStyle=LC;c.fillRect(0,0,W,12);
+ c.fillStyle='#0a0d12';c.fillRect(0,0,W,H);
+ var gl=c.createRadialGradient(W*0.85,-80,40,W*0.85,-80,760);gl.addColorStop(0,hard?'rgba(255,122,61,.30)':'rgba(47,196,220,.28)');gl.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gl;c.fillRect(0,0,W,H);
  var d=new Date(h.ts),ds=('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();
- c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=MUT;c.font='700 28px '+F;
- c.fillText((h.type==='plyo'?'PLYO':'AUSDAUER')+(h.kind==='z2'?' · ZONE 2':(h.week?' · STUFE '+h.week:'')),72,100);
- c.textAlign='right';c.fillText(ds,W-72,100);c.textAlign='left';
- fitT(c,h.title,W-144,78,'800',F);c.fillStyle=INK;c.fillText(h.title,72,196);
+ c.textBaseline='alphabetic';c.textAlign='left';
+ // Kopfzeile
+ c.fillStyle=LC;rr(c,72,64,64,64,20);c.fill();
+ c.strokeStyle='#0a0d12';c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.beginPath();
+ if(h.type==='plyo'){c.moveTo(106,76);c.lineTo(94,100);c.lineTo(106,100);c.lineTo(100,118);c.lineTo(116,92);c.lineTo(104,92);c.closePath()}
+ else{c.moveTo(84,98);c.lineTo(94,98);c.lineTo(100,82);c.lineTo(108,114);c.lineTo(114,98);c.lineTo(124,98)}
+ c.stroke();
+ c.fillStyle=INK;c.font='700 32px '+F;c.fillText(h.type==='plyo'?'Plyo':'Ausdauer',156,92);
+ c.fillStyle=MUT;c.font='500 26px '+F;c.fillText(h.type==='plyo'?(h.rot?('Woche '+h.rot.w+'/4 · Niveau '+h.rot.l):('Stufe '+(h.week||h.stage||1))):(h.kind==='z2'?'Zone 2':(h.week?'Stufe '+h.week:'Intervalle')),156,124);
+ c.textAlign='right';c.fillStyle=MUT;c.font='500 28px '+F;c.fillText(ds,W-72,104);c.textAlign='left';
+ // Titel
+ fitT(c,h.title,W-144,76,'700',F);c.fillStyle=INK;c.fillText(h.title,72,236);
+ // Info-Chips
  var sub=[];
  if(h.type==='plyo'){sub.push(h.env==='out'?'Outdoor':'Indoor');if(h.box)sub.push('Box '+h.box+' cm')}
  else{if(h.mode)sub.push(modeBy(h.mode).n);if(h.damp)sub.push('Dämpfer '+h.damp);if(h.durSec)sub.push(mmss(h.durSec)+' Min')}
- c.fillStyle=LC;c.font='700 32px '+F;c.fillText(sub.join(' · '),72,252);
+ var sx=72;c.font='600 27px '+F;
+ sub.forEach(function(t){var w=c.measureText(t).width+44;c.fillStyle=CARD;rr(c,sx,268,w,56,28);c.fill();c.strokeStyle=LINE;c.lineWidth=2;c.stroke();c.fillStyle=INK;c.fillText(t,sx+22,305);sx+=w+14});
  // Kennzahlen
- var tiles=shareTiles(h),tw=(W-144-48)/3;
- tiles.forEach(function(t,i){
-  var x=72+i*(tw+24),y=300;
-  c.fillStyle=CARD;rr(c,x,y,tw,170,24);c.fill();
-  c.fillStyle=MUT;c.font='700 22px '+F;c.fillText(t[0],x+26,y+44);
-  var z=fitT(c,t[1],tw-52-(t[2]?70:0),66,'800',F);c.fillStyle=INK;c.fillText(t[1],x+26,y+122);
-  if(t[2]){var vw=c.measureText(t[1]).width;c.fillStyle=MUT;c.font='600 26px '+F;c.fillText(t[2],x+26+vw+8,y+122)}
+ var tiles=shareTiles(h),T0=tiles[0];
+ var hy=372;
+ c.fillStyle=CARD;rr(c,72,hy,W-144,410,36);c.fill();c.strokeStyle=LINE;c.lineWidth=2;c.stroke();
+ c.fillStyle=MUT;c.font='600 28px '+F;c.fillText(nice(T0[0]),112,hy+66);
+ var hs=Math.round(fitT(c,T0[1],520,170,'700',F));c.fillStyle=INK;c.fillText(T0[1],108,hy+72+hs*0.8);
+ var hw=c.measureText(T0[1]).width;
+ if(T0[2]){c.fillStyle=MUT;c.font='600 44px '+F;c.fillText(T0[2],108+hw+14,hy+72+hs*0.8)}
+ // Zonen-Badge
+ if(h.type!=='plyo'&&h.overall){
+  var hf0=h.hfmax||188,pc=Math.round(h.overall.avg/hf0*100),zn=pc<60?'Zone 1':pc<70?'Zone 2':pc<80?'Zone 3':pc<90?'Zone 4':'Zone 5';
+  var zt=zn+' · '+pc+' % HFmax';c.font='700 28px '+F;var zw=c.measureText(zt).width+44;
+  c.fillStyle=hard?'rgba(255,122,61,.16)':'rgba(47,196,220,.16)';rr(c,W-72-40-zw,hy+40,zw,56,28);c.fill();
+  c.fillStyle=LC;c.fillText(zt,W-72-40-zw+22,hy+77);
+ }
+ // Sekundärwerte
+ var sy=hy+276;c.strokeStyle=LINE;c.lineWidth=2;c.beginPath();c.moveTo(112,sy-26);c.lineTo(W-112,sy-26);c.stroke();
+ var cw3=(W-224)/2;
+ [tiles[1],tiles[2]].forEach(function(t,i){
+  var x=112+i*cw3;
+  c.fillStyle=MUT;c.font='600 26px '+F;c.fillText(nice(t[0]),x,sy+22);
+  fitT(c,t[1],cw3-60-(t[2]?80:0),70,'700',F);c.fillStyle=INK;c.fillText(t[1],x,sy+100);
+  if(t[2]){var vw=c.measureText(t[1]).width;c.fillStyle=MUT;c.font='600 30px '+F;c.fillText(t[2],x+vw+10,sy+100)}
  });
+ if(true){c.strokeStyle=LINE;c.beginPath();c.moveTo(112+cw3-24,sy);c.lineTo(112+cw3-24,sy+110);c.stroke()}
  // Hauptfläche
- var cx=72,cy=510,cw=W-144,ch=470;
- c.fillStyle=CARD;rr(c,cx,cy,cw,ch,28);c.fill();
+ var cx=112,cy=hy+400,cw=W-224,ch=130;
+ c.fillStyle=MUT;c.font='500 24px '+F;
+ // Verlauf-Karte (nur Ausdauer) oder Übungsliste (Plyo)
+ var gy=hy+410+28,gh=H-gy-190;
  if(h.type==='plyo'){
-  var ex=h.exs&&h.exs.length?h.exs:null;
-  if(ex){
-   var rh=Math.min(78,(ch-40)/ex.length);
-   ex.forEach(function(e,i){
-    var y=cy+30+i*rh+rh/2;
-    c.fillStyle=INK;c.font='700 30px '+F;fitT(c,e.n,cw-60-(e.sets*38)-20,30,'700',F);c.textAlign='left';c.fillText(e.n,cx+30,y+10);
-    for(var k=0;k<e.sets;k++){
-     var dx=cx+cw-30-(e.sets-k)*38+14;
-     c.beginPath();c.arc(dx,y,13,0,Math.PI*2);
-     if(k<e.done){c.fillStyle=ACC;c.fill()}else{c.strokeStyle=LINE;c.lineWidth=4;c.stroke()}
-    }
+  var ex2=h.exs&&h.exs.length?h.exs:null;
+  c.fillStyle=CARD;rr(c,72,gy,W-144,gh,32);c.fill();c.strokeStyle=LINE;c.lineWidth=2;c.stroke();
+  c.fillStyle=MUT;c.font='600 26px '+F;c.fillText('Übungen',112,gy+58);
+  if(ex2){
+   var n=Math.min(ex2.length,7),rh2=Math.min(60,(gh-96)/n);
+   ex2.slice(0,n).forEach(function(e,i){
+    var y=gy+100+i*rh2+rh2/2;
+    c.fillStyle=INK;c.font='600 30px '+F;fitT(c,e.n,cw-(e.sets*38)-20,30,'600',F);c.textAlign='left';c.fillText(e.n,112,y+10);
+    for(var k=0;k<e.sets;k++){var dx=W-112-(e.sets-k)*38+14;c.beginPath();c.arc(dx,y,13,0,Math.PI*2);if(k<e.done){c.fillStyle=ACC;c.fill()}else{c.strokeStyle=LINE;c.lineWidth=4;c.stroke()}}
+    if(i<n-1){c.strokeStyle=LINE;c.lineWidth=1.5;c.beginPath();c.moveTo(112,y+rh2/2);c.lineTo(W-112,y+rh2/2);c.stroke()}
    });
-  }else{
-   c.fillStyle=MUT;c.font='600 30px '+F;c.fillText(h.sets.done+' von '+h.sets.total+' Sätzen erledigt',cx+30,cy+60);
-  }
+  }else{c.fillStyle=MUT;c.font='600 30px '+F;c.fillText(h.sets.done+' von '+h.sets.total+' Sätzen erledigt',112,gy+110)}
  }else{
+  c.fillStyle=CARD;rr(c,72,gy,W-144,gh,32);c.fill();c.strokeStyle=LINE;c.lineWidth=2;c.stroke();
+  c.fillStyle=MUT;c.font='600 26px '+F;c.fillText('Pulsverlauf',112,gy+58);
   var hf=h.hfmax||188,sess=findSess(h.sid),curve=h.curve&&h.curve.length>1?h.curve:null;
-  var px=cx+104,pw=cw-104-30,py=cy+34,ph=ch-34-62;
+  var px=112+70,pw=W-224-70,py=gy+88,ph=gh-88-60;
   var mx=h.overall?h.overall.max:hf;if(curve)curve.forEach(function(p){if(p[1]>mx)mx=p[1]});
   var ymin=hf*0.5,ymax=Math.max(hf,mx+3);
   function Y(b){return py+ph-(b-ymin)/(ymax-ymin)*ph}
-  if(sess&&sess.lo!=null&&hard){c.fillStyle='rgba(81,207,102,.12)';c.fillRect(px,Y(hf*sess.hi/100),pw,Y(hf*sess.lo/100)-Y(hf*sess.hi/100))}
+  if(sess&&sess.lo!=null){c.fillStyle=hard?'rgba(76,199,138,.13)':'rgba(47,196,220,.12)';c.fillRect(px,Y(hf*sess.hi/100),pw,Y(hf*sess.lo/100)-Y(hf*sess.hi/100))}
   [60,70,80,90,100].forEach(function(pc){
    var yy=Y(hf*pc/100);if(yy<py-2||yy>py+ph+2)return;
-   c.strokeStyle=LINE;c.lineWidth=2;c.beginPath();c.moveTo(px,yy);c.lineTo(px+pw,yy);c.stroke();
+   c.strokeStyle=LINE;c.lineWidth=1.5;c.beginPath();c.moveTo(px,yy);c.lineTo(px+pw,yy);c.stroke();
    c.fillStyle=MUT;c.font='600 22px '+F;c.textAlign='right';c.fillText(pc+' %',px-14,yy+8);c.textAlign='left';
   });
   if(curve){
-   var T=curve[curve.length-1][0]||1;
-   function X(t){return px+t/T*pw}
-   for(var i=0;i<curve.length-1;i++){if(curve[i][2]){c.fillStyle='rgba(255,122,61,.14)';c.fillRect(X(curve[i][0]),py,Math.max(2,X(curve[i+1][0])-X(curve[i][0])),ph)}}
-   c.beginPath();curve.forEach(function(p,i){var x=X(p[0]),y=Y(p[1]);if(i)c.lineTo(x,y);else c.moveTo(x,y)});
+   var TT=curve[curve.length-1][0]||1;
+   function X(t){return px+t/TT*pw}
+   var pts=curve.map(function(p){return [X(p[0]),Y(p[1])]});
+   var gr=c.createLinearGradient(0,py,0,py+ph);gr.addColorStop(0,hard?'rgba(255,122,61,.38)':'rgba(47,196,220,.36)');gr.addColorStop(1,'rgba(0,0,0,0)');
+   c.beginPath();c.moveTo(pts[0][0],py+ph);pts.forEach(function(q){c.lineTo(q[0],q[1])});c.lineTo(pts[pts.length-1][0],py+ph);c.closePath();c.fillStyle=gr;c.fill();
+   c.beginPath();pts.forEach(function(q,i){if(i)c.lineTo(q[0],q[1]);else c.moveTo(q[0],q[1])});
    c.strokeStyle=LC;c.lineWidth=6;c.lineJoin='round';c.lineCap='round';c.stroke();
-   c.fillStyle=MUT;c.font='600 22px '+F;c.textAlign='left';c.fillText('0:00',px,cy+ch-22);c.textAlign='right';c.fillText(mmss(T),px+pw,cy+ch-22);c.textAlign='left';
+   c.fillStyle=MUT;c.font='600 22px '+F;c.textAlign='left';c.fillText('0:00',px,gy+gh-24);c.textAlign='right';c.fillText(mmss(TT),px+pw,gy+gh-24);c.textAlign='left';
   }else if(h.blocks&&h.blocks.some(function(b){return b.avg!=null})){
    var bl=h.blocks.filter(function(b){return b.avg!=null}),bw=Math.min(90,pw/bl.length*0.6),gap=pw/bl.length;
    bl.forEach(function(b,i){
-    var x=px+gap*i+(gap-bw)/2,y=Y(b.avg);c.fillStyle=LC;rr(c,x,y,bw,py+ph-y,10);c.fill();
-    c.fillStyle=INK;c.font='700 24px '+F;c.textAlign='center';c.fillText(String(b.avg),x+bw/2,y-10);c.fillStyle=MUT;c.fillText(String(b.blk),x+bw/2,cy+ch-22);c.textAlign='left';
+    var x=px+gap*i+(gap-bw)/2,y=Y(b.avg);c.fillStyle=LC;rr(c,x,y,bw,py+ph-y,12);c.fill();
+    c.fillStyle=INK;c.font='700 24px '+F;c.textAlign='center';c.fillText(String(b.avg),x+bw/2,y-10);c.fillStyle=MUT;c.fillText(String(b.blk),x+bw/2,gy+gh-24);c.textAlign='left';
    });
   }else{
-   c.fillStyle=MUT;c.font='600 30px '+F;c.textAlign='center';c.fillText('Keine Pulsdaten aufgezeichnet',cx+cw/2,cy+ch/2);c.textAlign='left';
+   c.fillStyle=MUT;c.font='600 28px '+F;c.textAlign='center';c.fillText(h.src==='garmin'?'Werte von der Garmin-Uhr':'Keine Pulsdaten aufgezeichnet',px+pw/2,py+ph/2);c.textAlign='left';
   }
  }
  // Blockzeile
  if(h.type!=='plyo'&&h.blocks&&h.blocks.length){
-  var x0=72,yy=1040;c.font='700 26px '+F;
-  h.blocks.slice(0,10).forEach(function(b){
+  var x0=72,yy=H-170;c.font='600 26px '+F;
+  h.blocks.slice(0,8).forEach(function(b){
    var t=(h.kind==='3030'?'S':'B')+b.blk+(b.avg!=null?'  Ø '+b.avg:'')+(b.watt!=null?'  '+b.watt+' W':'');
    var w=c.measureText(t).width+36;
-   if(x0+w>W-72){x0=72;yy+=64}
-   c.fillStyle=CARD;rr(c,x0,yy,w,50,25);c.fill();c.fillStyle=INK;c.fillText(t,x0+18,yy+34);x0+=w+12;
+   if(x0+w>W-72){return}
+   c.fillStyle=CARD;rr(c,x0,yy,w,52,26);c.fill();c.strokeStyle=LINE;c.lineWidth=2;c.stroke();c.fillStyle=INK;c.fillText(t,x0+18,yy+35);x0+=w+12;
   });
  }
- c.fillStyle=MUT;c.font='600 24px '+F;c.textAlign='center';c.fillText('Wendler 5/3/1 + Ausdauer',W/2,1300);c.textAlign='left';
+ c.fillStyle=MUT;c.font='600 24px '+F;c.textAlign='center';c.fillText('Wendler 5/3/1 + Ausdauer',W/2,H-60);c.textAlign='left';
  return cv;
 }
-function closeShare(){var o=document.getElementById('shr');if(o)o.parentNode.removeChild(o);SH=null;SHCV=null}
+var SHCB=null;
+function closeShare(){var o=document.getElementById('shr');if(o)o.parentNode.removeChild(o);SH=null;SHCV=null;if(SHCB){var f=SHCB;SHCB=null;try{f()}catch(e){}}}
 function shareFileE(cb){if(!SHCV)return;SHCV.toBlob(function(b){if(b)cb(new File([b],'ausdauer-'+SH.id+'.png',{type:'image/png'}),b)},'image/png')}
 function openShare(h){
  if(!h)return;SH=h;
@@ -379,7 +494,23 @@ function tick(){
  var left=Math.ceil((R.end-performance.now())/1000);
  if(left<=0){next();return}
  if(left<=5&&left!==R.lastTick){R.lastTick=left;beep(1,700)}
+ fillGap();
  updateRun();
+}
+function fillGap(){
+ var n=performance.now();
+ if(R.lastFill&&n-R.lastFill<1000)return;
+ var real=R.all.filter(function(x){return !x.fill});
+ if(!real.length)return;
+ var lastT=real[real.length-1].t;
+ if(n-lastT<6000)return;
+ var p=R.phases[R.i];
+ var pool=real.filter(function(x){return x.k===p.k&&x.blk===(p.blk==null?null:p.blk)});
+ if(!pool.length)pool=real;
+ var b=Math.round(avg(pool.map(function(x){return x.bpm})));
+ var inb=(p.lo!=null&&p.hi!=null&&(p.k==='work'||p.k==='easy'))?(b>=bpmAt(p.lo)&&b<=bpmAt(p.hi)):null;
+ R.lastFill=n;R.fillSec=(R.fillSec||0)+1;
+ R.all.push({t:n,bpm:b,k:p.k,blk:p.blk==null?null:p.blk,rem:(R.end-n)/1000,inb:inb,fill:true});
 }
 function next(){if(R.i+1>=R.phases.length){finishRun(false)}else begin(R.i+1)}
 function sample(b){
@@ -397,7 +528,7 @@ function renderRun(){
  '<div class="'+cls+'"><div class="lab">'+p.label+'</div><div class="cd" id="cd">'+fmt(p.secs)+'</div><div class="sub">'+tgt+'</div></div>'+
  '<div class="bigbpm" id="rb">–</div>'+band+'<div class="status" id="st"></div>'+
  '<p class="sm" style="text-align:center">'+p.hint+((p.k==='work'||p.k==='easy')&&R.mode?' '+tipFor(R.mode,R.s):'')+'</p>'+
- '<p class="sm" style="text-align:center">'+(nx?'Danach: '+nx.label+' ('+fmt(nx.secs)+')':'Danach: Ende')+'</p>'+
+ '<p class="sm" style="text-align:center">Tipp: App im Vordergrund lassen. Im Hintergrund bricht der Pulsempfang oft ab.</p>'+'<p class="sm" style="text-align:center">'+(nx?'Danach: '+nx.label+' ('+fmt(nx.secs)+')':'Danach: Ende')+'</p>'+
  '<div class="ctl"><button class="btn" id="bp" type="button">'+(R.paused?'Weiter':'Pause')+'</button><button class="btn" id="bs" type="button">Überspringen</button><button class="btn danger" id="be" type="button">Beenden</button></div></div>';
  $('#bp').addEventListener('click',function(){if(R.paused){R.paused=false;R.end=performance.now()+R.left}else{R.paused=true;R.left=R.end-performance.now()}$('#bp').textContent=R.paused?'Weiter':'Pause'});
  $('#bs').addEventListener('click',next);
@@ -460,10 +591,11 @@ function renderResult(){
   else rows+='<tr><td>'+(i+1)+'</td>'+a+w+'</tr>';
  });
  var sum='';
- if(res.overall){sum='<p>Gesamt: Ø <b>'+res.overall.avg+'</b>, Max <b>'+res.overall.max+'</b> bpm'+(res.bandSec!=null&&res.mainSec?', '+Math.round(res.bandSec/res.mainSec*100)+' % der Zeit im Band':'')+'.</p>'}
+ if(res.overall){sum=(R.fillSec>=10?'<p class="sm" style="font-weight:600">Etwa '+Math.round(R.fillSec/60*10)/10+' Min ohne Gurtsignal sind mit dem Durchschnitt der Einheit aufgefüllt.</p>':'')+'<p>Gesamt: Ø <b>'+res.overall.avg+'</b>, Max <b>'+res.overall.max+'</b> bpm'+(res.bandSec!=null&&res.mainSec?', '+Math.round(res.bandSec/res.mainSec*100)+' % der Zeit im Band':'')+'.</p>'}
  else{sum='<p class="sm">Keine Pulsdaten aufgezeichnet. Trage die Werte von der Uhr von Hand ein.</p>'}
  $('#run').innerHTML='<div class="wrap"><h2 style="font-family:var(--fd);font-size:30px">'+(res.early?'Einheit beendet':'Geschafft')+': '+s.title+'</h2>'+sum+
  (rows?'<div class="res" style="overflow-x:auto"><table>'+head+rows+'</table></div>':'')+
+ '<div class="card"><h3 style="font-size:20px">Werte von der Garmin-Uhr</h3><p class="sm">Optional. Die Uhr ist meist genauer. Trage Ø, Max und Dauer ein, dann ersetzen sie die Werte vom Gurt in der App.</p><div class="field"><input id="gavg" type="number" inputmode="numeric" placeholder="Ø bpm" aria-label="Garmin Ø Puls"><input id="gmax" type="number" inputmode="numeric" placeholder="Max bpm" aria-label="Garmin Max Puls"><input id="gdur" type="number" inputmode="numeric" placeholder="Min" aria-label="Garmin Dauer in Minuten"></div></div>'+
  '<div class="ctl" style="grid-template-columns:1fr 1fr"><button class="btn primary" id="sv" type="button">Speichern</button><button class="btn ghost" id="ds" type="button">Verwerfen</button></div></div>';
  $('#sv').addEventListener('click',saveCardio);
  $('#ds').addEventListener('click',closeRun);
@@ -478,8 +610,10 @@ function curveOf(){
 }
 function progCardio(e,s,m){
  fixProg();
+ if(isDL())return 'Deload-Woche: die Stufen bleiben, wie sie sind.';
  if(s.kind==='z2'){
   var ok=!e.early&&(e.bandSec==null||!e.mainSec||e.bandSec/e.mainSec>=0.7);
+  if(e.src==='garmin'&&e.overall&&e.bandSec==null&&s.lo!=null){ok=!e.early&&e.overall.avg>=bpmAt(s.lo)-2&&e.overall.avg<=bpmAt(s.hi)+3}
   if(ok&&S.zs<ZMIN.length-1){S.zs++;return 'Geschafft. Nächste lockere Einheit: '+ZMIN[S.zs]+' Min.'}
   if(ok)return 'Geschafft. 60 Min sind das Ziel, halte diese Dauer.';
   return 'Dauer bleibt bei '+ZMIN[S.zs]+' Min. Ziel: Puls im Band bleiben (mindestens 70 % der Zeit).';
@@ -495,7 +629,10 @@ function progCardio(e,s,m){
 function saveCardio(){
  var s=R.s,res=R.result;
  var blks=res.blocks.map(function(b,i){return {blk:b.blk,avg:num('ra'+i),max:num('rm'+i),last2:b.last2,inBand:b.inBand,watt:num('rw'+i)}});
- S.history.unshift({id:Date.now(),ts:new Date().toISOString(),type:'cardio',sid:s.id,week:(s.kind==='z2'?null:S.cs),title:s.title,kind:s.kind,mode:(R.mode?R.mode.id:null),hfmax:S.hfmax,durSec:Math.round((Date.now()-R.t0)/1000),blocks:blks,overall:res.overall,bandSec:res.bandSec,mainSec:res.mainSec,early:res.early,damp:(dampOn(R.mode)?S.damp[R.mode.id]:null),curve:curveOf()});
+ var gA=num('gavg'),gM=num('gmax'),gD=num('gdur'),ov=res.overall,bs=res.bandSec,ms=res.mainSec,cv=curveOf(),dur=Math.round((Date.now()-R.t0)/1000),src=null;
+ if(gA!=null||gM!=null){ov={avg:gA!=null?gA:(ov?ov.avg:gM),max:gM!=null?gM:(ov?Math.max(ov.max,gA||0):gA)};bs=null;ms=null;cv=null;src='garmin'}
+ if(gD!=null&&gD>0){dur=gD*60;src=src||'garmin'}
+ S.history.unshift({id:Date.now(),ts:new Date().toISOString(),type:'cardio',sid:s.id,week:(s.kind==='z2'?null:S.cs),title:s.title,kind:s.kind,mode:(R.mode?R.mode.id:null),hfmax:S.hfmax,durSec:dur,blocks:blks,overall:ov,bandSec:bs,mainSec:ms,early:res.early,damp:(dampOn(R.mode)?S.damp[R.mode.id]:null),curve:cv,src:src});
  S.history[0].prog=progCardio(S.history[0],s,R.mode);
  save();closeRun();tab='log';renderAll();openShare(S.history[0]);
 }
@@ -503,7 +640,8 @@ function closeRun(){if(R){clearInterval(R.timer);try{if(wake)wake.release()}catc
 
 /* ---------- Plyo ---------- */
 var PS={week:0,done:{},ready:''};
-function plyoState(){fixProg();if(PS.week!==S.ps||PS.env!==S.penv){PS={week:S.ps,env:S.penv,done:{},ready:''}}return PS}
+function pkey(){return S.prot?('r'+S.pri+'-'+S.prw+'-'+S.prl):S.ps}
+function plyoState(){fixProg();if(PS.week!==pkey()||PS.env!==S.penv){PS={week:pkey(),env:S.penv,done:{},ready:''}}return PS}
 var restTimer=null,restEnd=0;
 function startRest(secs){
  stopRest();restEnd=performance.now()+secs*1000;$('#restbar').hidden=false;
@@ -516,10 +654,10 @@ $('#restskip').addEventListener('click',stopRest);
 /* ---------- Rendering ---------- */
 function renderWeeks(){
  fixProg();
- var pl=(tab==='plyo'),n=pl?PST.length:CST.length,cur=pl?S.ps:S.cs,h='';
- for(var i=1;i<=n;i++)h+='<button class="chipbtn" type="button" data-w="'+i+'" aria-pressed="'+(cur===i)+'">Stufe '+i+'</button>';
+ var pl=(tab==='plyo'),rt=pl&&S.prot,n=rt?3:(pl?PST.length:CST.length),cur=rt?S.pri+1:(pl?S.ps:S.cs),h='';
+ for(var i=1;i<=n;i++)h+='<button class="chipbtn" type="button" data-w="'+i+'" aria-pressed="'+(cur===i)+'">'+(rt?('Typ '+RTYPES[i-1].t):('Stufe '+i))+'</button>';
  $('#weeks').innerHTML=h;
- $$('#weeks .chipbtn').forEach(function(b){b.addEventListener('click',function(){var v=parseInt(b.dataset.w,10);if(pl){S.ps=v;S.pok=0}else{S.cs=v;S.cf=0}save();stopRest();renderAll()})});
+ $$('#weeks .chipbtn').forEach(function(b){b.addEventListener('click',function(){var v=parseInt(b.dataset.w,10);if(pl&&S.prot){S.pri=v-1}else if(pl){S.ps=v;S.pok=0}else{S.cs=v;S.cf=0}save();stopRest();renderAll()})});
 }
 function selHtml(id,label,val){return '<label class="sel"><span class="sm">'+label+'</span><select id="'+id+'">'+DAYS.map(function(d){return '<option value="'+d[0]+'"'+(d[0]===val?' selected':'')+'>'+d[1]+'</option>'}).join('')+'</select></label>'}
 function daysHtml(){
@@ -537,7 +675,7 @@ function dampHtml(m){
 function renderCardio(){
  var w=wk(),m=modeBy(S.mode);
  function chips(env){return MODES.filter(function(x){return x.env===env}).map(function(x){var r=rate(x,true);return '<button class="chipbtn" type="button" data-m="'+x.id+'" aria-pressed="'+(x.id===S.mode)+'">'+x.n+' <span class="rt rt'+r+'">'+RT[r]+'</span></button>'}).join('')}
- var html='<p class="lead">Pro Woche: 1 harte Cardio-Einheit, 1 Plyo-Einheit, dazu 1–2 lockere Einheiten. Wähle zuerst, was heute möglich ist. Zonen beziehen sich auf deine HFmax von '+S.hfmax+' bpm.</p><p class="sm"><b>Intervalle: Stufe '+S.cs+' von '+CST.length+' ('+CSN[S.cs-1]+').</b> Sind alle Blöcke im Ziel, geht es zur nächsten Stufe. Lockere Einheit: '+ZMIN[S.zs]+' Min.</p>'+
+ var html=(isDL()?'<p class="sm"><b>Deload-Woche:</b> Heute nur locker. Intervalle pausieren, zwei Einheiten Zone 2 reichen. Die Stufe bleibt, wie sie ist.</p>':'')+'<p class="lead">Pro Woche: 1 harte Cardio-Einheit, 1 Plyo-Einheit, dazu 1–2 lockere Einheiten. Wähle zuerst, was heute möglich ist. Zonen beziehen sich auf deine HFmax von '+S.hfmax+' bpm.</p><p class="sm"><b>Intervalle: Stufe '+S.cs+' von '+CST.length+' ('+CSN[S.cs-1]+').</b> Sind alle Blöcke im Ziel, geht es zur nächsten Stufe. Lockere Einheit: '+ZMIN[S.zs]+' Min.</p>'+
  '<article class="card"><h3>Was ist heute möglich?</h3><div class="sm">Indoor</div><div class="chiprow">'+chips('in')+'</div><div class="sm">Outdoor</div><div class="chiprow">'+chips('out')+'</div>'+dampHtml(m)+daysHtml()+'<p class="sm">Die Markierung zeigt, wie gut Gerät und Krafttage zusammenpassen, bezogen auf harte Einheiten (Beine, Rücken, Schultern).</p></article>';
  w.cardio.forEach(function(s){
   var kv='',tot=0;
@@ -555,18 +693,91 @@ function renderCardio(){
  if($('#manual'))$('#manual').addEventListener('click',function(){S.auto=false;save();renderCardio()});
  if($('#autoon'))$('#autoon').addEventListener('click',function(){S.auto=true;save();renderCardio()});
 }
-function renderPlyo(){
- var w=wk(),p=w.plyo,st=plyoState(),total=0,doneN=0,out=S.penv==='out';
- var pn=S.history.filter(function(h){return h.type==='plyo'}).length,light=(pn%4===3);
- var list=(out?OUTDOOR[p.id]:p.ex).filter(function(e){return (e.n!=='Box Jumps'&&e.n!=='Drop Jumps')||(S.box&&S.box.on)});
- if(S.ball.on)list=list.filter(function(e){return !e.dev}).concat(BALLX[S.ps-1].map(function(e){var m=S.ball.type==='slam'&&SLAMMAP[e.n];return m?Object.assign({},e,m):e})).concat(list.filter(function(e){return e.dev}));
 
- if(!out){var pe={n:'Pallof Press',pallof:1,sets:S.ps<3?2:3,reps:'8 je Seite',rest:45,cue:'Kabel seitlich auf Brusthöhe, Hände vor der Brust, Arme nach vorn drücken und 2 Sekunden halten. Der Rumpf dreht nicht mit.'};var dv=list.filter(function(e){return e.dev});list=list.filter(function(e){return !e.dev}).concat([pe]).concat(dv)}
- if(out)list=list.concat([{n:'Suitcase Carry',carry:1,sets:S.ps<3?2:3,reps:'20 m je Seite',rest:60,cue:'Gewicht in einer Hand seitlich tragen, aufrecht bleiben, Schultern waagerecht, nicht zur Seite lehnen. Danach die Hand wechseln.'}]);
- list=list.map(function(e){return light?Object.assign({},e,{sets:Math.max(2,e.sets-1)}):e});
+/* ---------- Sprint-Timer (automatisch, ohne Bestätigung) ---------- */
+var SP=null;
+function sprintSpec(list,out,dm){
+ var k=-1;list.forEach(function(e,i){if(k<0&&(e.spr||e.dev))k=i});
+ if(k<0)return null;
+ var e=list[k],m=/(\d+)\s*s/.exec(String(e.reps)),work=m?parseInt(m[1],10):(/30/.test(e.n)?8:6);
+ return {idx:k,sets:e.sets,work:work,rest:e.rest,warm:out?300:180,cool:120,
+  wlab:out?'Einlaufen':'Einfahren',
+  whint:out?'Locker traben, Beinpendel, zwei bis drei Steigerungen.':'Locker treten, zwei bis drei kurze Steigerungen zum Schluss.',
+  slab:'Sprint',shint:e.dev?dm.tip.spr:e.cue,
+  rlab:'Pause',rhint:out?'Zurückgehen und locker atmen.':'Ganz locker weiterrollen und durchatmen.'};
+}
+function sprintStart(spec,done){
+ if(SP)sprintClose(true);
+ var ph=[{k:'warm',secs:spec.warm,label:spec.wlab,hint:spec.whint}];
+ for(var i=1;i<=spec.sets;i++){
+  ph.push({k:'work',secs:spec.work,label:spec.slab+' '+i+' von '+spec.sets,hint:spec.shint,n:i});
+  if(i<spec.sets)ph.push({k:'rest',secs:spec.rest,label:spec.rlab,hint:spec.rhint});
+ }
+ ph.push({k:'cool',secs:spec.cool,label:'Ausfahren',hint:'Locker austreten, Puls runterbringen.'});
+ SP={ph:ph,i:0,end:0,left:0,paused:false,last:0,done:done,spec:spec,sprints:0};
+ var o=document.getElementById('sprt');if(!o){o=document.createElement('div');o.id='sprt';document.body.appendChild(o)}
+ o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:95;background:var(--bg);overflow:auto;padding:16px';
+ try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){if(SP)SP.wake=l;else l.release()}).catch(function(){})}catch(e){}
+ document.body.style.overflow='hidden';
+ beep(1);sprintBegin(0);SP.timer=setInterval(sprintTick,200);
+}
+function sprintBegin(i){
+ SP.i=i;var p=SP.ph[i];SP.end=performance.now()+p.secs*1000;SP.last=0;
+ if(i>0)beep(p.k==='work'?3:2,p.k==='work'?990:660);
+ sprintRender();
+}
+function sprintTick(){
+ if(!SP||SP.paused)return;
+ var left=Math.ceil((SP.end-performance.now())/1000);
+ if(left<=0){sprintNext();return}
+ if(left<=5&&left!==SP.last&&SP.ph[SP.i].secs>6){SP.last=left;beep(1,700)}
+ sprintUpd();
+}
+function sprintNext(){
+ var p=SP.ph[SP.i];if(p.k==='work')SP.sprints=p.n;
+ if(SP.i+1>=SP.ph.length){sprintClose(false)}else sprintBegin(SP.i+1);
+}
+function sprintRender(){
+ var p=SP.ph[SP.i],nx=SP.ph[SP.i+1],col=p.k==='work'?'#d9372b':(p.k==='rest'?'#1f8a4c':'var(--ink)');
+ document.getElementById('sprt').innerHTML='<div style="max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;text-align:center">'+
+ '<div class="sm" style="margin-top:8px">'+(p.k==='work'?'LOS!':(p.k==='warm'?'Aufwärmen':(p.k==='cool'?'Abkühlen':'Erholung')))+'</div>'+
+ '<div style="font-family:var(--fd);font-size:34px;font-weight:700;color:'+col+'">'+p.label+'</div>'+
+ '<div id="spcd" style="font-family:var(--fd);font-size:120px;line-height:1;font-weight:800;color:'+col+'">'+fmt(p.secs)+'</div>'+
+ '<p class="sm">'+p.hint+'</p>'+
+ '<p class="sm">'+(nx?'Danach: '+nx.label+' ('+fmt(nx.secs)+')':'Danach: Ende')+'</p>'+
+ '<div class="ctl"><button class="btn" id="sppa" type="button">'+(SP.paused?'Weiter':'Pause')+'</button><button class="btn" id="spsk" type="button">Überspringen</button><button class="btn danger" id="spen" type="button">Beenden</button></div></div>';
+ document.getElementById('sppa').addEventListener('click',function(){if(SP.paused){SP.paused=false;SP.end=performance.now()+SP.left}else{SP.paused=true;SP.left=SP.end-performance.now()}this.textContent=SP.paused?'Weiter':'Pause'});
+ document.getElementById('spsk').addEventListener('click',sprintNext);
+ document.getElementById('spen').addEventListener('click',function(){sprintClose(true)});
+}
+function sprintUpd(){var e=document.getElementById('spcd');if(!e||!SP)return;var r=SP.paused?SP.left/1000:(SP.end-performance.now())/1000;e.textContent=fmt(Math.max(0,Math.ceil(r)))}
+function sprintClose(early){
+ if(!SP)return;
+ var d=SP.done,n=SP.sprints;clearInterval(SP.timer);try{if(SP.wake)SP.wake.release()}catch(e){}
+ SP=null;var o=document.getElementById('sprt');if(o)o.parentNode.removeChild(o);document.body.style.overflow='';
+ if(!early)beep(3,990);
+ try{d(n)}catch(e){}
+}
+function renderPlyo(){
+ var w=wk(),p=w.plyo,st=plyoState(),total=0,doneN=0,out=S.penv==='out',rot=!!S.prot;
+ var pn=S.history.filter(function(h){return h.type==='plyo'}).length,light=rot?isDL():((pn%4===3)||isDL());
+ var list;
+ if(rot){list=rotList(out)}
+ else{
+  list=(out?OUTDOOR[p.id]:p.ex).filter(function(e){return (e.n!=='Box Jumps'&&e.n!=='Drop Jumps')||(S.box&&S.box.on)});
+  if(S.ball.on)list=list.filter(function(e){return !e.dev}).concat(BALLX[S.ps-1].map(function(e){var m=S.ball.type==='slam'&&SLAMMAP[e.n];return m?Object.assign({},e,m):e})).concat(list.filter(function(e){return e.dev}));
+ }
+ var cset=rot?(S.prw===3?3:2):(S.ps<3?2:3);
+ if(!out){var pe={n:'Pallof Press',pallof:1,sets:cset,reps:'8 je Seite',rest:45,cue:'Kabel seitlich auf Brusthöhe, Hände vor der Brust, Arme nach vorn drücken und 2 Sekunden halten. Der Rumpf dreht nicht mit.'};if(rot){list=list.concat([pe])}else{var dv=list.filter(function(e){return e.dev});list=list.filter(function(e){return !e.dev}).concat([pe]).concat(dv)}}
+ if(out)list=list.concat([{n:'Suitcase Carry',carry:1,sets:cset,reps:'20 m je Seite',rest:60,cue:'Gewicht in einer Hand seitlich tragen, aufrecht bleiben, Schultern waagerecht, nicht zur Seite lehnen. Danach die Hand wechseln.'}]);
+ list=list.map(function(e){return light?Object.assign({},e,{sets:Math.max(rot?1:2,e.sets-1)}):e});
+ var contacts=0;list.forEach(function(e){if(e.cps)contacts+=e.sets*e.cps});
  var dm=modeBy(S.mode);if(['bike','row','air'].indexOf(dm.id)<0)dm=modeBy('bike');
+ function hn(e){return e.dev?('Sprint auf '+dm.n):(e.n==='Box Jumps'?'Box Jumps '+S.box.h+' cm':(e.stp?e.n+' Stufe '+S.step.h+' cm':(e.ball?e.n+' '+S.ball.kg+' kg':(e.carry?e.n+' '+S.carry+' kg':(e.pallof?e.n+' Kabel '+S.pallof+' kg':e.n)))))}
+ var sp=sprintSpec(list,out,dm);
+ var sp=sprintSpec(list,out,dm);
  var ex=list.map(function(e,i){
-  var nm=e.dev?('Sprint auf '+dm.n):(e.n==='Box Jumps'?'Box Jumps ('+S.box.h+' cm)':(e.ball?e.n+' ('+S.ball.kg+' kg)':(e.carry?e.n+' ('+S.carry+' kg)':(e.pallof?e.n+' (Kabel, '+S.pallof+' kg)':e.n)))),cue=e.dev?dm.tip.spr:e.cue;
+  var nm=e.dev?('Sprint auf '+dm.n):(e.n==='Box Jumps'?'Box Jumps ('+S.box.h+' cm)':(e.stp?e.n+' (Stufe '+S.step.h+' cm)':(e.ball?e.n+' ('+ballKg(e.n)+' kg)':(e.carry?e.n+' ('+S.carry+' kg)':(e.pallof?e.n+' (Kabel, '+S.pallof+' kg)':e.n))))),cue=e.dev?dm.tip.spr:e.cue;
   total+=e.sets;var sets='';
   for(var k=0;k<e.sets;k++){var key=i+'-'+k,on=!!st.done[key];if(on)doneN++;sets+='<button class="setbtn" type="button" data-k="'+key+'" data-r="'+e.rest+'" aria-pressed="'+on+'" aria-label="'+nm+' Satz '+(k+1)+'">'+(k+1)+'</button>'}
   return '<div class="ex"><div class="nm">'+nm+' · '+e.sets+' × '+e.reps+'</div><div class="sm">'+cue+' Pause '+e.rest+' s.</div><div class="sets">'+sets+'</div></div>';
@@ -574,34 +785,60 @@ function renderPlyo(){
  var rd=[['gut','Beine frisch'],['mittel','Mittel'],['muede','Müde']].map(function(r){return '<button class="chipbtn" type="button" data-rd="'+r[0]+'" aria-pressed="'+(st.ready===r[0])+'">'+r[1]+'</button>'}).join('');
  var warn=st.ready==='muede'?'<p class="msg" style="margin:0">Bei müden Beinen heute nur die lockere Cardio-Einheit oder Mobilität. Plyo auf frischen Beinen bringt mehr und belastet die Gelenke weniger.</p>':'';
  var envb='<div class="chiprow"><button class="chipbtn" type="button" data-pe="in" aria-pressed="'+(!out)+'">Indoor</button><button class="chipbtn" type="button" data-pe="out" aria-pressed="'+out+'">Outdoor</button></div>';
+ envb+='<div class="sm">Ablauf</div><div class="chiprow"><button class="chipbtn" type="button" data-pm="1" aria-pressed="'+rot+'">Rotation A/B/C</button><button class="chipbtn" type="button" data-pm="0" aria-pressed="'+(!rot)+'">Stufen 1–5 (alt)</button></div>';
+ if(rot){
+  envb+='<div class="sm">Woche im Zyklus</div><div class="chiprow">'+[1,2,3,4].map(function(i){return '<button class="chipbtn" type="button" data-rw="'+i+'" aria-pressed="'+(S.prw===i)+'">'+i+' · '+RWN[i-1]+'</button>'}).join('')+'</div>';
+  envb+='<div class="sm">Niveau</div><div class="chiprow">'+[1,2,3].map(function(i){return '<button class="chipbtn" type="button" data-rl="'+i+'" aria-pressed="'+(S.prl===i)+'">'+i+' · '+RLN[i-1]+'</button>'}).join('')+'</div>';
+  if(!out)envb+='<div class="sm">Koordinationsleiter</div><div class="chiprow"><button class="chipbtn" type="button" data-ld="1" aria-pressed="'+(!!S.ladder.on)+'">Vorhanden</button><button class="chipbtn" type="button" data-ld="0" aria-pressed="'+(!S.ladder.on)+'">Ohne Leiter</button></div>';
+  if(!out)envb+='<div class="sm">Niedrige Stufe für Drop Jumps (20–40 cm)</div><div class="chiprow"><button class="chipbtn" type="button" data-sp="1" aria-pressed="'+(!!S.step.on)+'">Vorhanden</button><button class="chipbtn" type="button" data-sp="0" aria-pressed="'+(!S.step.on)+'">Ohne Stufe</button></div>'+(S.step.on?'<div class="sm">Höhe der Stufe</div><div class="chiprow">'+[20,30,40].map(function(h){return '<button class="chipbtn" type="button" data-sph="'+h+'" aria-pressed="'+(S.step.h===h)+'">'+h+' cm</button>'}).join('')+'</div>':'');
+ }
  var HTS=[[51,'51 cm (20")'],[61,'61 cm (24")'],[76,'76 cm (30")']];
  if(!out)envb+='<div class="sm">Plyo-Box</div><div class="chiprow"><button class="chipbtn" type="button" data-bx="1" aria-pressed="'+(!!S.box.on)+'">Vorhanden</button><button class="chipbtn" type="button" data-bx="0" aria-pressed="'+(!S.box.on)+'">Ohne Box</button></div>'+(S.box.on?'<div class="sm">Boxhöhe (deine Box: 3 Seiten)</div><div class="chiprow">'+HTS.map(function(h){return '<button class="chipbtn" type="button" data-bh="'+h[0]+'" aria-pressed="'+(S.box.h===h[0])+'">'+h[1]+'</button>'}).join('')+'</div>':'');
  if(!out)envb+='<div class="sm">Gewicht Pallof Press am Kabel (kg)</div><div class="chiprow"><input id="pallofkg" type="number" inputmode="decimal" min="2" max="80" step="0.5" value="'+S.pallof+'" style="width:90px" aria-label="Gewicht Pallof Press in Kilogramm"></div>';
  if(out)envb+='<div class="sm">Gewicht Suitcase Carry (kg)</div><div class="chiprow"><input id="carrykg" type="number" inputmode="decimal" min="2" max="80" step="0.5" value="'+S.carry+'" style="width:90px" aria-label="Gewicht Suitcase Carry in Kilogramm"></div>';
- envb+='<div class="sm">Medizinball (Würfe und Rotation)</div><div class="chiprow"><button class="chipbtn" type="button" data-bl="1" aria-pressed="'+(!!S.ball.on)+'">Vorhanden</button><button class="chipbtn" type="button" data-bl="0" aria-pressed="'+(!S.ball.on)+'">Ohne Ball</button></div>'+(S.ball.on?'<div class="sm">Ballart</div><div class="chiprow"><button class="chipbtn" type="button" data-bt="slam" aria-pressed="'+(S.ball.type==='slam')+'">Slam Ball</button><button class="chipbtn" type="button" data-bt="wall" aria-pressed="'+(S.ball.type==='wall')+'">Wall Ball</button></div><div class="sm">Gewicht des Balls</div><div class="chiprow">'+[2,3,4,5,6].map(function(k){return '<button class="chipbtn" type="button" data-bk="'+k+'" aria-pressed="'+(S.ball.kg===k)+'">'+k+' kg</button>'}).join('')+'</div><p class="sm">'+(S.ball.type==='slam'?'Slam Ball: auf festen Boden werfen (draußen oder Gummimatte), viel Platz um dich herum.':'Wall Ball: nur an einer stabilen Wand, mit viel Platz um dich herum.')+'</p>':'');
+ envb+='<div class="sm">Medizinball (Würfe und Rotation)</div><div class="chiprow"><button class="chipbtn" type="button" data-bl="1" aria-pressed="'+(!!S.ball.on)+'">Vorhanden</button><button class="chipbtn" type="button" data-bl="0" aria-pressed="'+(!S.ball.on)+'">Ohne Ball</button></div>'+(S.ball.on?'<div class="sm">Ballart</div><div class="chiprow"><button class="chipbtn" type="button" data-bt="slam" aria-pressed="'+(S.ball.type==='slam')+'">Slam Ball</button><button class="chipbtn" type="button" data-bt="wall" aria-pressed="'+(S.ball.type==='wall')+'">Wall Ball</button></div><div class="sm">'+(S.ball.type==='slam'?'Gewicht Overhead-Slam':'Gewicht des Balls')+'</div><div class="chiprow">'+BALLKG.map(function(k){return '<button class="chipbtn" type="button" data-bk="'+k+'" aria-pressed="'+(S.ball.kg===k)+'">'+k+' kg</button>'}).join('')+'</div>'+(S.ball.type==='slam'?'<div class="sm">Gewicht Rotations-Slam</div><div class="chiprow">'+BALLKG.map(function(k){return '<button class="chipbtn" type="button" data-bk2="'+k+'" aria-pressed="'+(S.ball.kg2===k)+'">'+k+' kg</button>'}).join('')+'</div>':'')+'<p class="sm">'+(S.ball.type==='slam'?'Slam Ball: auf festen Boden werfen (draußen oder Gummimatte), viel Platz um dich herum.':'Wall Ball: nur an einer stabilen Wand, mit viel Platz um dich herum.')+'</p>':'');
  var wu=out?'Aufwärmen: 8 Min zügig gehen oder locker traben, 10 Beinpendel je Seite, 5 Kniebeugen ohne Gewicht. Im Winter länger aufwärmen und auf Glätte achten.':'Aufwärmen: 5 Min Rad oder Seilspringen, 10 Beinpendel je Seite, 5 Kniebeugen ohne Gewicht.';
- $('#tab-plyo').innerHTML='<p class="sm"><b>Plyo: Stufe '+S.ps+' von '+PST.length+' ('+PSN[S.ps-1]+').</b> Zwei gute Einheiten in Folge (alle Sätze, Beine nicht müde) bringen die nächste Stufe'+(S.pok?' (bisher '+S.pok+')':'')+'.'+(light?' <b>Diese Einheit ist leichter</b> (jede vierte, zur Erholung).':'')+'</p><p class="lead">Qualität vor Menge. Volle Pausen, weiche Landungen, rutschfester Boden. Wenn möglich mindestens 48 Stunden vor Kniebeuge oder Kreuzheben.</p>'+envb+
- '<article class="card"><div class="row"><span class="tag hard">Plyo</span>'+(isDone(p.id)?'<span class="done">✓ erledigt</span>':'')+'</div><h3>'+p.title+'</h3><p class="sm">'+wu+'</p><div><div class="sm" style="margin-bottom:6px">Wie fühlen sich die Beine an?</div><div class="ready">'+rd+'</div></div>'+warn+ex+
+ var head;
+ if(rot){
+  var rt=RTYPES[S.pri];
+  head='<p class="sm"><b>Plyo Typ '+rt.t+' · '+rt.n+'</b> · Woche '+S.prw+' von 4 ('+RWN[S.prw-1]+') · Niveau '+S.prl+' von 3 ('+RLN[S.prl-1]+'). Ca. <b>'+contacts+' Bodenkontakte</b> für die Beine, Sprints und Würfe nicht mitgezählt.'+(S.prw===4?' <b>Entlastungswoche:</b> wenige Übungen, locker und schnell.':'')+(light?' <b>Deload:</b> ein Satz weniger.':'')+'</p><p class="sm">Der Typ wechselt jede Woche (A Vertikal, B Horizontal, C Seitlich). Nach drei Aufbauwochen folgt eine Entlastungswoche. Nach einem vollständigen Zyklus mit guten Einheiten steigt das Niveau.</p>';
+ }else{
+  head='<p class="sm"><b>Plyo: Stufe '+S.ps+' von '+PST.length+' ('+PSN[S.ps-1]+').</b> Zwei gute Einheiten in Folge (alle Sätze, Beine nicht müde) bringen die nächste Stufe'+(S.pok?' (bisher '+S.pok+')':'')+'.'+(light?' <b>Diese Einheit ist leichter</b> (jede vierte, zur Erholung).':'')+'</p>';
+ }
+ $('#tab-plyo').innerHTML=(isDL()?'<p class="sm"><b>Deload-Woche:</b> Plyo mit einem Satz weniger und lockerer Ausführung. '+(rot?'Typ, Woche und Niveau bleiben, wie sie sind.':'Die Stufe bleibt, wie sie ist.')+'</p>':'')+head+'<p class="lead">Qualität vor Menge. Volle Pausen, weiche Landungen, rutschfester Boden. Wenn möglich mindestens 48 Stunden vor Kniebeuge oder Kreuzheben.</p>'+envb+
+ '<article class="card"><div class="row"><span class="tag hard">Plyo</span>'+(isDone(p.id)?'<span class="done">✓ erledigt</span>':'')+'</div><h3>'+p.title+'</h3><p class="sm">'+wu+'</p><div><div class="sm" style="margin-bottom:6px">Wie fühlen sich die Beine an?</div><div class="ready">'+rd+'</div></div>'+warn+(sp?'<div><button class="btn" id="sprt-go" type="button">Sprint-Timer starten ('+sp.sets+' × '+sp.work+' s)</button><p class="sm">'+sp.wlab+' '+fmt(sp.warm)+', dann '+sp.sets+' Sprints mit '+sp.rest+' s Pause, danach '+fmt(sp.cool)+' Ausfahren. Läuft von allein weiter, mit Signalton.</p></div>':'')+ex+
  '<button class="btn primary" id="plyo-save" type="button">Einheit speichern ('+doneN+'/'+total+' Sätze)</button></article>';
  $$('#tab-plyo .setbtn').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.k;if(st.done[k]){delete st.done[k];stopRest()}else{st.done[k]=1;startRest(parseInt(b.dataset.r,10))}renderPlyo()})});
+ if($('#sprt-go'))$('#sprt-go').addEventListener('click',function(){sprintStart(sp,function(n){for(var k=0;k<n&&k<list[sp.idx].sets;k++)st.done[sp.idx+'-'+k]=1;renderPlyo()})});
  $$('#tab-plyo [data-rd]').forEach(function(b){b.addEventListener('click',function(){st.ready=b.dataset.rd;renderPlyo()})});
  $$('#tab-plyo [data-bx]').forEach(function(b){b.addEventListener('click',function(){S.box.on=b.dataset.bx==='1';save();PS.week=0;renderPlyo()})});
+ $$('#tab-plyo [data-ld]').forEach(function(b){b.addEventListener('click',function(){S.ladder.on=b.dataset.ld==='1';save();PS.week=0;renderPlyo()})});
+ $$('#tab-plyo [data-sp]').forEach(function(b){b.addEventListener('click',function(){S.step.on=b.dataset.sp==='1';save();PS.week=0;renderPlyo()})});
+ $$('#tab-plyo [data-sph]').forEach(function(b){b.addEventListener('click',function(){S.step.h=parseInt(b.dataset.sph,10);save();renderPlyo()})});
+ $$('#tab-plyo [data-pm]').forEach(function(b){b.addEventListener('click',function(){S.prot=b.dataset.pm==='1';save();PS.week=0;stopRest();renderAll()})});
+ $$('#tab-plyo [data-rw]').forEach(function(b){b.addEventListener('click',function(){S.prw=parseInt(b.dataset.rw,10);save();PS.week=0;renderPlyo()})});
+ $$('#tab-plyo [data-rl]').forEach(function(b){b.addEventListener('click',function(){S.prl=parseInt(b.dataset.rl,10);save();PS.week=0;renderPlyo()})});
  if($('#pallofkg'))$('#pallofkg').addEventListener('change',function(){var v=parseFloat(String(this.value).replace(',','.'));if(v>=2&&v<=80){S.pallof=Math.round(v*2)/2;save();PS.week=0;renderPlyo()}else{this.value=S.pallof}});
  if($('#carrykg'))$('#carrykg').addEventListener('change',function(){var v=parseFloat(String(this.value).replace(',','.'));if(v>=2&&v<=80){S.carry=Math.round(v*2)/2;save();PS.week=0;renderPlyo()}else{this.value=S.carry}});
  $$('#tab-plyo [data-bl]').forEach(function(b){b.addEventListener('click',function(){S.ball.on=b.dataset.bl==='1';save();PS.week=0;renderPlyo()})});
  $$('#tab-plyo [data-bt]').forEach(function(b){b.addEventListener('click',function(){S.ball.type=b.dataset.bt;save();PS.week=0;renderPlyo()})});
+ $$('#tab-plyo [data-bk2]').forEach(function(b){b.addEventListener('click',function(){S.ball.kg2=parseInt(b.dataset.bk2,10);save();renderPlyo()})});
  $$('#tab-plyo [data-bk]').forEach(function(b){b.addEventListener('click',function(){S.ball.kg=parseInt(b.dataset.bk,10);save();renderPlyo()})});
  $$('#tab-plyo [data-bh]').forEach(function(b){b.addEventListener('click',function(){S.box.h=parseInt(b.dataset.bh,10);save();renderPlyo()})});
  $$('#tab-plyo [data-pe]').forEach(function(b){b.addEventListener('click',function(){S.penv=b.dataset.pe;save();stopRest();renderPlyo()})});
  $('#plyo-save').addEventListener('click',function(){
   if(!doneN)return;
-  S.history.unshift({id:Date.now(),ts:new Date().toISOString(),type:'plyo',sid:p.id,week:S.ps,title:p.title,sets:{done:doneN,total:total},ready:st.ready||null,env:S.penv,box:(!out&&S.box&&S.box.on)?S.box.h:null,exs:list.map(function(e,i){var n=0;for(var k=0;k<e.sets;k++)if(st.done[i+'-'+k])n++;return {n:e.dev?('Sprint auf '+dm.n):(e.n==='Box Jumps'?'Box Jumps '+S.box.h+' cm':(e.ball?e.n+' '+S.ball.kg+' kg':(e.carry?e.n+' '+S.carry+' kg':(e.pallof?e.n+' Kabel '+S.pallof+' kg':e.n)))),sets:e.sets,done:n}})});
-  S.history[0].prog=progPlyo(doneN===total&&st.ready!=='muede');
+  var ent={id:Date.now(),ts:new Date().toISOString(),type:'plyo',sid:p.id,week:rot?null:S.ps,title:p.title,sets:{done:doneN,total:total},ready:st.ready||null,env:S.penv,box:(!out&&S.box&&S.box.on)?S.box.h:null,exs:list.map(function(e,i){var n=0;for(var k=0;k<e.sets;k++)if(st.done[i+'-'+k])n++;return {n:hn(e),sets:e.sets,done:n}})};
+  if(rot){ent.rot={t:RTYPES[S.pri].t,w:S.prw,l:S.prl};ent.contacts=contacts}
+  S.history.unshift(ent);
+  var okS=doneN===total&&st.ready!=='muede';
+  S.history[0].prog=rot?progRot(okS):progPlyo(okS);
   save();PS={week:0,env:S.penv,done:{},ready:''};stopRest();tab='log';renderAll();openShare(S.history[0]);
  });
 }
 function progPlyo(ok){
  fixProg();
+ if(isDL())return 'Deload-Woche: die Stufe bleibt, wie sie ist.';
  if(!ok){S.pok=0;return 'Stufe '+S.ps+' wird wiederholt. Für den Aufstieg: alle Sätze und Beine nicht müde.'}
  S.pok++;
  if(S.pok>=2&&S.ps<PST.length){S.ps++;S.pok=0;return 'Zweimal gut in Folge. Nächste Stufe: '+S.ps+' ('+PSN[S.ps-1]+').'}
@@ -617,7 +854,7 @@ function renderLog(){
   if(h.type==='cardio'){
    if(h.blocks&&h.blocks.length){body='<div class="blk">'+h.blocks.map(function(b){return '<span>'+(h.kind==='3030'?'Satz ':'Block ')+b.blk+'</span><span>Ø '+(b.avg==null?'–':b.avg)+' · Max '+(b.max==null?'–':b.max)+(b.last2!=null?' · letzte 2 Min '+b.last2:'')+(b.watt!=null?' · '+b.watt+' W':'')+'</span>'}).join('')+'</div>'}
    else if(h.overall){body='<p class="sm">Ø '+h.overall.avg+' · Max '+h.overall.max+' bpm'+(h.bandSec!=null&&h.mainSec?' · '+Math.round(h.bandSec/h.mainSec*100)+' % im Band':'')+'</p>'}
-  }else{body='<p class="sm">'+h.sets.done+' von '+h.sets.total+' Sätzen'+(h.ready?' · Beine: '+({gut:'frisch',mittel:'mittel',muede:'müde'}[h.ready]||h.ready):'')+'</p>'}
+  }else{body='<p class="sm">'+h.sets.done+' von '+h.sets.total+' Sätzen'+(h.contacts?' · ca. '+h.contacts+' Kontakte':'')+(h.ready?' · Beine: '+({gut:'frisch',mittel:'mittel',muede:'müde'}[h.ready]||h.ready):'')+'</p>'}
   return '<article class="card log"><div class="row"><span class="tag '+(h.type==='plyo'?'hard':(h.kind==='z2'?'easy':'hard'))+'">'+(h.type==='plyo'?'Plyo':'Cardio')+'</span><span class="sm">'+dateStr(h.ts)+'</span></div><h3>'+h.title+stgL(h)+(h.mode?' · '+modeBy(h.mode).n:'')+(h.damp?' · Dämpfer '+h.damp:'')+(h.env==='out'?' · Outdoor':'')+'</h3>'+body+'<div><button class="btn small" type="button" data-sh="'+h.id+'">Als Bild teilen</button> <button class="btn small ghost danger" type="button" data-del="'+h.id+'">'+(delArm===h.id?'Wirklich löschen?':'Löschen')+'</button></div></article>';
  }).join('');
  $$('#tab-log [data-sh]').forEach(function(b){b.addEventListener('click',function(){var id=parseInt(b.dataset.sh,10);var e=S.history.filter(function(h){return h.id===id})[0];if(e)openShare(e)})});
@@ -629,7 +866,7 @@ function renderInfo(){
  '<article class="card"><h3>Krafttage</h3><p class="sm">Gestern, heute und morgen kommen direkt aus deinem Kraft-Plan (Rotation und erledigte Einheiten). Hier legst du nur fest, an welchen Wochentagen du Kraft trainierst.</p><div class="sm">Trainingstage</div><div class="chiprow">'+[1,2,3,4,5,6,0].map(function(d){return '<button class="chipbtn" type="button" data-td="'+d+'" aria-pressed="'+(S.tdays.indexOf(d)>=0)+'">'+['So','Mo','Di','Mi','Do','Fr','Sa'][d]+'</button>'}).join('')+'</div></article>'+
  '<article class="card"><h3>Anleitung: Wochenablauf</h3><ul class="tips"><li><b>Pro Woche:</b> 3 Krafttage, dazu höchstens 2 harte Einheiten (1 Intervalle, 1 Plyo/Sprint) und 1–2 lockere Einheiten (Zone 2, 30–45 Min).</li><li><b>Intervalle</b> bringen die VO2max und haben Vorrang. <b>Plyo/Sprint</b> ist optional, nimm es nur auf frischen Beinen.</li><li><b>Nach Bank oder Schulterdrücken:</b> passt eine harte Einheit (Intervalle oder Plyo).</li><li><b>Nach Kniebeuge oder Kreuzheben:</b> nur locker oder frei.</li><li><b>Vor Kniebeuge oder Kreuzheben:</b> nur locker, ideal 48 Stunden Abstand zu harten Einheiten.</li><li><b>Beine müde:</b> Zone 2 oder frei, auch bei Lust auf hart.</li><li><b>Schon 2 harte Einheiten in der Woche:</b> danach nur noch Zone 2.</li><li><b>Am selben Tag wie Kraft:</b> erst Kraft, dann mindestens 3 Stunden Pause, danach nur locker oder Intervalle auf dem BikeErg.</li><li><b>Beispiel:</b> Mo Kraft, Di locker, Mi Kraft, Do Intervalle, Fr Kraft, Sa Plyo oder locker, So frei. Die Rotation verschiebt die Woche, die Markierungen im Cardio-Tab zeigen, was passt.</li></ul></article>'+
  '<article class="card"><h3>Passend zum 5/3/1-Plan</h3><ul class="tips"><li>Die Kraftlifts haben Vorrang. Wähle das Cardio-Gerät nach dem Krafttag davor und danach, die Markierung in „Cardio“ hilft dabei.</li><li>Zusätzlich zu den 3 Krafttagen höchstens 2 harte Einheiten pro Woche: 1 Intervalleinheit und 1 Plyo- oder Sprinteinheit. Alles andere bleibt locker.</li><li>Lockere Einheiten passen zwischen die Krafttage und an Bank- und Schulterdrücken-Tage.</li><li>Harte Einheiten möglichst nicht am Vortag von Kniebeuge oder Kreuzheben und nicht direkt danach. Ideal sind 48 Stunden Abstand, sonst ein Gerät mit wenig Beinbelastung.</li><li>Im Anchor mit hartem Cardio das Zubehör auf 25–50 Wiederholungen je Kategorie senken.</li></ul></article>'+
- '<article class="card"><h3>Progression</h3><ul class="tips"><li><b>Intervalle:</b> 7 Stufen von 6 × 1 Min bis 5 × 4 Min mit mehr Watt. Sind alle Blöcke im Ziel (ab 2-Min-Blöcken zählt der Puls), folgt die nächste Stufe. Zweimal nicht im Ziel: eine Stufe zurück.</li><li><b>Lockere Einheit:</b> 35 bis 60 Min, jeweils 5 Min mehr, wenn der Puls im Band blieb.</li><li><b>Plyo:</b> 5 Stufen, gesteigert wird die Übung (Reaktiv, Einbeinig), nicht die Sprungzahl. Zwei gute Einheiten in Folge bringen die nächste Stufe. Jede vierte Einheit ist leichter. Zusatzgewicht bringt beim Plyo laut Studien nichts.</li><li><b>Medizinball:</b> Im Plyo-Tab einschalten, dann kommen Slams, Rotationswürfe und Scoop Toss als Block dazu, passend zur Stufe. Gut für Golf, Wurf und Rotation.</li><li><b>Rumpf:</b> Indoor gibt es den Pallof Press am Kabel (Gewicht einstellbar), outdoor den Suitcase Carry.</li><li><b>Stufe wählen:</b> Die Chips oben ändern die Stufe von Hand.</li></ul></article>'+
+ '<article class="card"><h3>Progression</h3><ul class="tips"><li><b>Intervalle:</b> 7 Stufen von 6 × 1 Min bis 5 × 4 Min mit mehr Watt. Sind alle Blöcke im Ziel (ab 2-Min-Blöcken zählt der Puls), folgt die nächste Stufe. Zweimal nicht im Ziel: eine Stufe zurück.</li><li><b>Lockere Einheit:</b> 35 bis 60 Min, jeweils 5 Min mehr, wenn der Puls im Band blieb.</li><li><b>Plyo (Rotation):</b> Die Einheit wechselt jede Woche zwischen A Vertikal, B Horizontal und C Seitlich. Pogo-Hops, Squat Jumps und Sprint sind immer dabei. Drei Aufbauwochen (etwa 60, 80 und 90 Bodenkontakte), dann eine Entlastungswoche mit etwa 30. Nach einem Zyklus mit guten Einheiten steigt das Niveau (Basis, Aufbau, Reaktiv). Leiter und niedrige Stufe schaltest du ein, sobald du sie hast; ohne sie gibt es Ersatzübungen. Drop Jumps kommen erst auf Niveau 3 und nur mit Stufe. Der alte Ablauf mit 5 Stufen ist weiter wählbar. Zusatzgewicht bringt beim Plyo laut Studien nichts.</li><li><b>Medizinball:</b> Im Plyo-Tab einschalten, dann kommen Slams, Rotationswürfe und Scoop Toss als Block dazu, passend zur Stufe. Gut für Golf, Wurf und Rotation.</li><li><b>Rumpf:</b> Indoor gibt es den Pallof Press am Kabel (Gewicht einstellbar), outdoor den Suitcase Carry.</li><li><b>Stufe wählen:</b> Die Chips oben ändern die Stufe von Hand.</li></ul></article>'+
  '<article class="card"><h3>Grundlagen</h3><ul class="tips"><li><b>Protokolle:</b> Tactical Barbell (erst aerobe Basis, dann spezifische Intervalle), Wendler (leichte bis mittlere Konditionierung zwischen den Krafttagen, nicht jede Einheit bis zur Erschöpfung) und Jailhouse Strong Intervals (kurze Intervalle wie 20 s hart, 20 s Pause, dazu Sprints). Daraus: 1–2 lockere Einheiten, 1 Intervalltag, kurze Sprints am Plyo-Tag.</li><li><b>Formate:</b> Alle Intervallformate steigern die VO2max, die Unterschiede sind klein (Meta-Analysen 2021 und 2025). Lange Blöcke ab 2 Min bringen die meiste Zeit nahe VO2max (Schoenmakers 2026). In einer Studie mit gut Trainierten steigerte 4 × 4 Min die VO2max stärker als zwei Sprintformate (Hov 2022).</li><li><b>Kurze Intervalle:</b> Bei 30-s-Intervallen liegt die Zeit nahe VO2max trotz hohem Puls unter der von 3-Min-Intervallen (Fleckenstein 2025). Der Puls täuscht dort, steuere nach Watt.</li><li><b>Sprints bis 10 s:</b> Sie wirkten ähnlich wie andere Intervalle (Boullosa 2022) und beeinträchtigten Kraft und Sprungkraft nicht (Ferraro-Farro 2026). Deshalb liegen sie am Plyo-Tag.</li><li><b>Kraft und Ausdauer zusammen:</b> Maximalkraft und Muskelaufbau bleiben weitgehend erhalten. Die Explosivkraft kann leiden, vor allem bei Kraft und Cardio in derselben Einheit (Schumann 2021). Die Beinkraft von Männern war in einer Meta-Analyse leicht gebremst (Huiberts 2023). Darum: 1 harte Einheit pro Woche, Kraft zuerst, getrennt trainieren.</li><li><b>Grenzen:</b> Die Studien beruhen meist auf jüngeren Sportlern und Mittelwerten. Wendler legt harte Konditionierung eher auf Beintage, die Studien sprechen für getrennte Einheiten. Hier gilt: getrennte Tage, wenn möglich.</li></ul></article>'+
  '<article class="card"><h3>Brustgurt und Uhr</h3><ul class="tips"><li>Der Gurt muss Bluetooth senden (Garmin HRM-Dual, Polar H10 und ähnliche). Chrome auf Android oder am Computer ist nötig, iPhone-Safari kann kein Web Bluetooth.</li><li>Öffne die Seite direkt im Browser. In eingebetteten Ansichten blockiert der Browser Bluetooth manchmal.</li><li>Der HRM-Dual sendet meistens Bluetooth und ANT+ gleichzeitig. Verbindet das Telefon nicht, trenne den Gurt kurz in den Bluetooth-Einstellungen der Uhr.</li><li>Alternativ kann die Forerunner den Puls per Bluetooth übertragen (in den Herzfrequenz-Optionen der Uhr, je nach Menü „Herzfrequenz übertragen“).</li><li>Ohne Gurt trägst du Ø- und Max-Puls nach der Einheit von Hand ein.</li></ul></article>'+
  '<article class="card"><h3>Daten</h3><p class="sm">Der Verlauf liegt nur in diesem Browser auf diesem Gerät.</p><button class="btn" id="exp" type="button">Daten anzeigen und kopieren</button><textarea id="expt" readonly hidden aria-label="Exportierte Daten"></textarea></article>';
@@ -645,5 +882,5 @@ function renderAll(){
  if(tab==='cardio')renderCardio();else if(tab==='plyo')renderPlyo();else if(tab==='log')renderLog();else renderInfo();
 }
 $$('#tabs .tab').forEach(function(b){b.addEventListener('click',function(){tab=b.dataset.tab;if(tab!=='plyo')stopRest();renderAll()})});
-window.ENDU={go:function(t){S=load();fixS();tab=t;if(t!=='plyo')stopRest();renderAll()},share:function(h){openShare(h)},show:function(){S=load();fixS();renderAll()},reload:function(){S=load();fixS();renderAll()}};
+window.ENDU={go:function(t){S=load();fixS();tab=t;if(t!=='plyo')stopRest();renderAll()},share:function(h,cb){SHCB=cb||null;openShare(h)},show:function(){S=load();fixS();renderAll()},reload:function(){S=load();fixS();renderAll()}};
 })();
